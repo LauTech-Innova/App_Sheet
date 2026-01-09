@@ -1,0 +1,10 @@
+URL PDF:
+
+CONCATENAR(
+"https://www.appsheet.com/template/gettablefileurl",
+"?appName=", ENCODEURL(CONTEXT("Nombre de la aplicación")),
+"&tableName=", ENCODEURL("Filtro"),
+"&fileName=", ENCODEURL("Archivos/"&[PDF]&".pdf")
+)
+
+ACCIÓN Abrir Url:
