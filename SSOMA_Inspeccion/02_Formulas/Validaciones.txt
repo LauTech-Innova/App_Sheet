@@ -1,0 +1,241 @@
+================================================================================
+  FÓRMULAS DE VALIDACIÓN - INSPECCIÓN SSOMA (AppSheet)
+================================================================================
+
+================================================================================
+TABLA: INSPECCIONES - Validaciones
+================================================================================
+
+--- Fecha_Inspeccion: No puede ser futura ---
+Campo: Fecha_Inspeccion
+Condición Valid_If:
+  [Fecha_Inspeccion] <= TODAY()
+Mensaje: "La fecha de inspección no puede ser posterior a hoy."
+
+--- Hora_Fin: Debe ser posterior a Hora_Inicio ---
+Campo: Hora_Fin
+Condición Valid_If:
+  OR(
+    ISBLANK([Hora_Fin]),
+    [Hora_Fin] > [Hora_Inicio]
+  )
+Mensaje: "La hora de fin debe ser posterior a la hora de inicio."
+
+--- Inspector_Principal: Solo personal habilitado ---
+Campo: Inspector_Principal
+Condición Valid_If:
+  SELECT(Personal[Es_Inspector], [ID_Personal] = [_THISROW].[Inspector_Principal]) = TRUE
+Mensaje: "El inspector seleccionado no está habilitado para realizar inspecciones."
+
+--- Inspector_Apoyo: No puede ser el mismo que el principal ---
+Campo: Inspector_Apoyo
+Condición Valid_If:
+  OR(
+    ISBLANK([Inspector_Apoyo]),
+    [Inspector_Apoyo] <> [Inspector_Principal]
+  )
+Mensaje: "El inspector de apoyo no puede ser el mismo que el inspector principal."
+
+--- Area_Inspeccion: Debe pertenecer al proyecto seleccionado ---
+Campo: Area_Inspeccion
+Condición Valid_If:
+  IN(
+    [Area_Inspeccion],
+    SELECT(Areas[ID_Area], [ID_Proyecto] = [_THISROW].[Proyecto])
+  )
+Mensaje: "El área seleccionada no pertenece al proyecto indicado."
+
+--- Firma_Inspector: Requerida al completar ---
+Campo: Firma_Inspector
+Condición Valid_If:
+  OR(
+    [Estado] <> "Completada",
+    NOT(ISBLANK([Firma_Inspector]))
+  )
+Mensaje: "La firma del inspector es obligatoria para completar la inspección."
+
+
+================================================================================
+TABLA: ITEMS_INSPECCION - Validaciones
+================================================================================
+
+--- Puntaje: Rango válido 0-10 ---
+Campo: Puntaje
+Condición Valid_If:
+  AND([Puntaje] >= 0, [Puntaje] <= 10)
+Mensaje: "El puntaje debe estar entre 0 y 10."
+
+--- Hallazgo: Obligatorio si No Conforme ---
+Campo: Hallazgo
+Condición Valid_If:
+  OR(
+    [Cumple] <> "No Conforme",
+    NOT(ISBLANK([Hallazgo]))
+  )
+Mensaje: "Debe describir el hallazgo cuando el ítem es No Conforme."
+
+--- Foto_Evidencia_1: Obligatoria si No Conforme ---
+Campo: Foto_Evidencia_1
+Condición Valid_If:
+  OR(
+    [Cumple] <> "No Conforme",
+    NOT(ISBLANK([Foto_Evidencia_1]))
+  )
+Mensaje: "Debe adjuntar evidencia fotográfica para ítems No Conformes."
+
+--- Nivel_Riesgo: Obligatorio si No Conforme ---
+Campo: Nivel_Riesgo
+Condición Valid_If:
+  OR(
+    [Cumple] <> "No Conforme",
+    NOT(ISBLANK([Nivel_Riesgo]))
+  )
+Mensaje: "Debe asignar un nivel de riesgo cuando el ítem es No Conforme."
+
+--- Requiere_Accion: Auto-validación ---
+Campo: Requiere_Accion
+Condición Valid_If:
+  OR(
+    [Cumple] <> "No Conforme",
+    [Requiere_Accion] = TRUE
+  )
+Mensaje: "Los ítems No Conformes deben requerir acción correctiva."
+
+
+================================================================================
+TABLA: ACCIONES_CORRECTIVAS - Validaciones
+================================================================================
+
+--- Fecha_Compromiso: No puede ser pasada (al crear) ---
+Campo: Fecha_Compromiso
+Condición Valid_If:
+  OR(
+    ISNOTBLANK([Fecha_Ejecucion]),
+    [Fecha_Compromiso] >= TODAY()
+  )
+Mensaje: "La fecha de compromiso no puede ser anterior a hoy."
+
+--- Responsable: Debe ser personal activo ---
+Campo: Responsable
+Condición Valid_If:
+  SELECT(Personal[Activo], [ID_Personal] = [_THISROW].[Responsable]) = TRUE
+Mensaje: "El responsable debe ser personal activo."
+
+--- Foto_Despues: Obligatoria al completar ---
+Campo: Foto_Despues
+Condición Valid_If:
+  OR(
+    [Estado_Accion] <> "Completada",
+    NOT(ISBLANK([Foto_Despues]))
+  )
+Mensaje: "Debe adjuntar foto de evidencia al completar la acción correctiva."
+
+--- Fecha_Ejecucion: No puede ser futura ---
+Campo: Fecha_Ejecucion
+Condición Valid_If:
+  OR(
+    ISBLANK([Fecha_Ejecucion]),
+    [Fecha_Ejecucion] <= TODAY()
+  )
+Mensaje: "La fecha de ejecución no puede ser futura."
+
+--- Comentarios_Cierre: Obligatorio al completar ---
+Campo: Comentarios_Cierre
+Condición Valid_If:
+  OR(
+    [Estado_Accion] <> "Completada",
+    NOT(ISBLANK([Comentarios_Cierre]))
+  )
+Mensaje: "Debe ingresar comentarios al cerrar la acción correctiva."
+
+--- Eficaz: Obligatorio al completar ---
+Campo: Eficaz
+Condición Valid_If:
+  OR(
+    [Estado_Accion] <> "Completada",
+    NOT(ISBLANK([Eficaz]))
+  )
+Mensaje: "Debe indicar si la acción fue eficaz al cerrarla."
+
+
+================================================================================
+TABLA: PERSONAL - Validaciones
+================================================================================
+
+--- DNI: Formato válido (8 dígitos para Perú) ---
+Campo: DNI
+Condición Valid_If:
+  AND(
+    LEN([DNI]) = 8,
+    ISNUMBER(NUMBER([DNI]))
+  )
+Mensaje: "El DNI debe contener exactamente 8 dígitos numéricos."
+
+--- DNI: Único ---
+Campo: DNI
+Condición Valid_If:
+  NOT(
+    IN(
+      [DNI],
+      SELECT(Personal[DNI], AND([ID_Personal] <> [_THISROW].[ID_Personal], [DNI] = [_THISROW].[DNI]))
+    )
+  )
+Mensaje: "Ya existe un registro con este número de DNI."
+
+--- Email: Formato válido ---
+Campo: Email
+Condición Valid_If:
+  CONTAINS([Email], "@")
+Mensaje: "Ingrese un correo electrónico válido."
+
+
+================================================================================
+REGLAS DE FORMATO CONDICIONAL (Format Rules)
+================================================================================
+
+--- Items No Conformes: Resaltar en rojo ---
+Nombre: "NC_Highlight"
+Tabla: Items_Inspeccion
+Condición: [Cumple] = "No Conforme"
+Color de fondo: #FFCDD2 (Rojo claro)
+Color de texto: #B71C1C (Rojo oscuro)
+
+--- Items Conformes: Resaltar en verde ---
+Nombre: "C_Highlight"
+Tabla: Items_Inspeccion
+Condición: [Cumple] = "Conforme"
+Color de fondo: #C8E6C9 (Verde claro)
+Color de texto: #1B5E20 (Verde oscuro)
+
+--- Acciones Vencidas: Resaltar en rojo ---
+Nombre: "Accion_Vencida"
+Tabla: Acciones_Correctivas
+Condición: AND([Estado_Accion] <> "Completada", [Fecha_Compromiso] < TODAY())
+Color de fondo: #FFCDD2
+Color de texto: #B71C1C
+
+--- Acciones Próximas a Vencer: Resaltar en amarillo ---
+Nombre: "Accion_Por_Vencer"
+Tabla: Acciones_Correctivas
+Condición:
+  AND(
+    [Estado_Accion] <> "Completada",
+    [Fecha_Compromiso] >= TODAY(),
+    [Fecha_Compromiso] <= TODAY() + 3
+  )
+Color de fondo: #FFF9C4 (Amarillo claro)
+Color de texto: #F57F17 (Ámbar oscuro)
+
+--- Riesgo Crítico: Badge rojo ---
+Nombre: "Riesgo_Critico"
+Tabla: Items_Inspeccion
+Condición: [Nivel_Riesgo] = "Crítico"
+Icono: ⚠️ warning
+Color: #D32F2F (Rojo)
+
+--- Inspección Completada: Badge verde ---
+Nombre: "Inspeccion_OK"
+Tabla: Inspecciones
+Condición: [Estado] = "Completada"
+Icono: ✅ check_circle
+Color: #388E3C (Verde)

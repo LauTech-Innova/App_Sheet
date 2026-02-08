@@ -1,0 +1,187 @@
+================================================================================
+  FÓRMULAS DE CLAVES INICIALES (Initial Values) - INSPECCIÓN SSOMA
+================================================================================
+
+================================================================================
+TABLA: INSPECCIONES - Initial Values
+================================================================================
+
+--- ID_Inspeccion (Clave Primaria Auto-generada) ---
+CONCATENATE(
+  "INS-",
+  TEXT(YEAR(TODAY()), "0000"),
+  TEXT(MONTH(TODAY()), "00"),
+  TEXT(DAY(TODAY()), "00"),
+  "-",
+  TEXT(
+    COUNT(
+      SELECT(Inspecciones[ID_Inspeccion],
+        AND(
+          YEAR([Fecha_Inspeccion]) = YEAR(TODAY()),
+          MONTH([Fecha_Inspeccion]) = MONTH(TODAY())
+        )
+      )
+    ) + 1,
+    "000"
+  )
+)
+Ejemplo resultado: INS-20260208-001
+
+--- Fecha_Inspeccion ---
+TODAY()
+
+--- Hora_Inicio ---
+TIMENOW()
+
+--- Estado ---
+"Programada"
+
+--- Creado_Por ---
+USEREMAIL()
+
+--- Fecha_Creacion ---
+NOW()
+
+--- Turno ---
+IF(
+  AND(HOUR(TIMENOW()) >= 6, HOUR(TIMENOW()) < 18),
+  "Día",
+  "Noche"
+)
+
+
+================================================================================
+TABLA: ITEMS_INSPECCION - Initial Values
+================================================================================
+
+--- ID_Item (Clave Primaria Auto-generada) ---
+CONCATENATE(
+  "ITEM-",
+  [ID_Inspeccion],
+  "-",
+  TEXT(
+    COUNT(
+      SELECT(Items_Inspeccion[ID_Item],
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion]
+      )
+    ) + 1,
+    "000"
+  )
+)
+
+--- Cumple ---
+"Conforme"
+
+--- Requiere_Accion ---
+FALSE
+
+--- Puntaje ---
+10
+
+
+================================================================================
+TABLA: ACCIONES_CORRECTIVAS - Initial Values
+================================================================================
+
+--- ID_Accion (Clave Primaria Auto-generada) ---
+CONCATENATE(
+  "AC-",
+  TEXT(YEAR(TODAY()), "0000"),
+  TEXT(MONTH(TODAY()), "00"),
+  "-",
+  TEXT(
+    COUNT(
+      SELECT(Acciones_Correctivas[ID_Accion],
+        YEAR([Fecha_Compromiso]) = YEAR(TODAY())
+      )
+    ) + 1,
+    "0000"
+  )
+)
+Ejemplo resultado: AC-20260208-0001
+
+--- Estado_Accion ---
+"Pendiente"
+
+--- Tipo_Accion ---
+"Acción Correctiva"
+
+--- Fecha_Compromiso (según prioridad, calculado después) ---
+SWITCH(
+  [Prioridad],
+  "Inmediata (Riesgo Inminente)", TODAY(),
+  "24 Horas", TODAY() + 1,
+  "48 Horas", TODAY() + 2,
+  "7 Días", TODAY() + 7,
+  "30 Días", TODAY() + 30,
+  TODAY() + 7
+)
+
+
+================================================================================
+TABLA: PERSONAL - Initial Values
+================================================================================
+
+--- ID_Personal ---
+CONCATENATE(
+  "PER-",
+  TEXT(
+    COUNT(Personal[ID_Personal]) + 1,
+    "0000"
+  )
+)
+
+--- Activo ---
+TRUE
+
+--- Es_Inspector ---
+FALSE
+
+--- Es_Supervisor ---
+FALSE
+
+
+================================================================================
+TABLA: PROYECTOS - Initial Values
+================================================================================
+
+--- ID_Proyecto ---
+CONCATENATE(
+  "PROY-",
+  TEXT(YEAR(TODAY()), "0000"),
+  "-",
+  TEXT(
+    COUNT(Proyectos[ID_Proyecto]) + 1,
+    "000"
+  )
+)
+
+--- Estado_Proyecto ---
+"Activo"
+
+--- Activo ---
+TRUE
+
+--- Fecha_Inicio ---
+TODAY()
+
+
+================================================================================
+TABLA: AREAS - Initial Values
+================================================================================
+
+--- ID_Area ---
+CONCATENATE(
+  "AREA-",
+  [ID_Proyecto],
+  "-",
+  TEXT(
+    COUNT(
+      SELECT(Areas[ID_Area], [ID_Proyecto] = [_THISROW].[ID_Proyecto])
+    ) + 1,
+    "00"
+  )
+)
+
+--- Activo ---
+TRUE

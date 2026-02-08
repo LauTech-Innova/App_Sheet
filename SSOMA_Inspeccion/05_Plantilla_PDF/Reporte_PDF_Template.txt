@@ -1,0 +1,498 @@
+================================================================================
+  PLANTILLA PDF - REPORTE DE INSPECCIÓN SSOMA (AppSheet)
+================================================================================
+
+Para configurar en: AppSheet > Settings > Content > Template
+Formato: HTML Template para generación de PDF
+
+================================================================================
+TEMPLATE HTML DEL REPORTE
+================================================================================
+
+<<START: Inspecciones>>
+
+<html>
+<head>
+<style>
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: #333333;
+    line-height: 1.4;
+  }
+  .header {
+    background-color: #1565C0;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    border-radius: 5px;
+    margin-bottom: 15px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+  .header h2 {
+    margin: 5px 0 0 0;
+    font-size: 14px;
+    font-weight: normal;
+  }
+  .section-title {
+    background-color: #E3F2FD;
+    color: #1565C0;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    border-left: 4px solid #1565C0;
+    margin: 15px 0 10px 0;
+  }
+  .info-grid {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .info-row {
+    display: table-row;
+  }
+  .info-label {
+    display: table-cell;
+    padding: 5px 10px;
+    font-weight: bold;
+    background-color: #F5F5F5;
+    width: 30%;
+    border: 1px solid #E0E0E0;
+  }
+  .info-value {
+    display: table-cell;
+    padding: 5px 10px;
+    border: 1px solid #E0E0E0;
+  }
+  .results-box {
+    border: 2px solid;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    margin: 10px 0;
+  }
+  .results-box.bajo { border-color: #4CAF50; background-color: #E8F5E9; }
+  .results-box.medio { border-color: #FFC107; background-color: #FFF8E1; }
+  .results-box.alto { border-color: #FF9800; background-color: #FFF3E0; }
+  .results-box.critico { border-color: #F44336; background-color: #FFEBEE; }
+  .big-number {
+    font-size: 36px;
+    font-weight: bold;
+  }
+  table.items {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 10px;
+  }
+  table.items th {
+    background-color: #1565C0;
+    color: white;
+    padding: 8px 5px;
+    text-align: left;
+    font-weight: bold;
+  }
+  table.items td {
+    padding: 6px 5px;
+    border-bottom: 1px solid #E0E0E0;
+  }
+  table.items tr:nth-child(even) {
+    background-color: #F5F5F5;
+  }
+  .conforme { color: #4CAF50; font-weight: bold; }
+  .no-conforme { color: #F44336; font-weight: bold; }
+  .observacion { color: #FF9800; font-weight: bold; }
+  .no-aplica { color: #9E9E9E; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 9px;
+    color: white;
+    font-weight: bold;
+  }
+  .badge-bajo { background-color: #4CAF50; }
+  .badge-medio { background-color: #FFC107; color: #333; }
+  .badge-alto { background-color: #FF9800; }
+  .badge-critico { background-color: #F44336; }
+  .signature-area {
+    display: inline-block;
+    width: 45%;
+    text-align: center;
+    margin-top: 30px;
+    vertical-align: top;
+  }
+  .signature-line {
+    border-top: 1px solid #333;
+    margin-top: 60px;
+    padding-top: 5px;
+  }
+  .footer {
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 2px solid #1565C0;
+    font-size: 9px;
+    color: #666;
+    text-align: center;
+  }
+  .progress-bar-container {
+    width: 100%;
+    background-color: #E0E0E0;
+    border-radius: 10px;
+    height: 20px;
+    margin: 5px 0;
+  }
+  .progress-bar {
+    height: 20px;
+    border-radius: 10px;
+    text-align: center;
+    color: white;
+    font-size: 10px;
+    line-height: 20px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============= ENCABEZADO ============= -->
+<div class="header">
+  <h1>REPORTE DE INSPECCIÓN SSOMA</h1>
+  <h2>Seguridad, Salud Ocupacional y Medio Ambiente</h2>
+</div>
+
+<!-- ============= INFORMACIÓN GENERAL ============= -->
+<div class="section-title">1. INFORMACIÓN GENERAL</div>
+<div class="info-grid">
+  <div class="info-row">
+    <div class="info-label">N° Inspección</div>
+    <div class="info-value"><<[ID_Inspeccion]>></div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">Tipo de Inspección</div>
+    <div class="info-value"><<[Tipo_Inspeccion]>></div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">Fecha</div>
+    <div class="info-value"><<TEXT([Fecha_Inspeccion], "DD/MM/YYYY")>></div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">Hora Inicio / Fin</div>
+    <div class="info-value"><<[Hora_Inicio]>> - <<[Hora_Fin]>></div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">Proyecto</div>
+    <div class="info-value"><<[Proyecto].[Nombre_Proyecto]>></div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">Área Inspeccionada</div>
+    <div class="info-value"><<[Area_Inspeccion].[Nombre_Area]>></div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">Inspector Principal</div>
+    <div class="info-value"><<[Nombre_Inspector_Display]>></div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">Turno</div>
+    <div class="info-value"><<[Turno]>></div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">Estado</div>
+    <div class="info-value"><<[Estado]>></div>
+  </div>
+</div>
+
+<!-- ============= RESULTADOS GENERALES ============= -->
+<div class="section-title">2. RESULTADOS GENERALES</div>
+
+<table style="width:100%; text-align:center; margin:10px 0;">
+<tr>
+  <td style="width:33%;">
+    <div class="results-box <<IF([Nivel_Riesgo_General]="Bajo","bajo",IF([Nivel_Riesgo_General]="Medio","medio",IF([Nivel_Riesgo_General]="Alto","alto","critico")))>>">
+      <div class="big-number"><<[Porcentaje_Cumplimiento]>>%</div>
+      <div>CUMPLIMIENTO</div>
+    </div>
+  </td>
+  <td style="width:33%;">
+    <div class="results-box <<IF([Nivel_Riesgo_General]="Bajo","bajo",IF([Nivel_Riesgo_General]="Medio","medio",IF([Nivel_Riesgo_General]="Alto","alto","critico")))>>">
+      <div class="big-number"><<[Puntaje_Total]>> / <<[Puntaje_Maximo]>></div>
+      <div>PUNTAJE</div>
+    </div>
+  </td>
+  <td style="width:33%;">
+    <div class="results-box <<IF([Nivel_Riesgo_General]="Bajo","bajo",IF([Nivel_Riesgo_General]="Medio","medio",IF([Nivel_Riesgo_General]="Alto","alto","critico")))>>">
+      <div class="big-number"><<[Nivel_Riesgo_General]>></div>
+      <div>NIVEL DE RIESGO</div>
+    </div>
+  </td>
+</tr>
+</table>
+
+<!-- Barra de progreso -->
+<div class="progress-bar-container">
+  <div class="progress-bar" style="width:<<[Porcentaje_Cumplimiento]>>%; background-color:<<[Color_Semaforo]>>;">
+    <<[Porcentaje_Cumplimiento]>>%
+  </div>
+</div>
+
+<!-- Resumen numérico -->
+<table style="width:100%; text-align:center; margin:10px 0; font-size:12px;">
+<tr>
+  <td style="padding:10px; background:#E8F5E9; border-radius:5px;">
+    <strong style="font-size:24px; color:#4CAF50;"><<[Items_Conformes]>></strong><br/>
+    Conformes
+  </td>
+  <td style="padding:10px; background:#FFEBEE; border-radius:5px;">
+    <strong style="font-size:24px; color:#F44336;"><<[Items_No_Conformes]>></strong><br/>
+    No Conformes
+  </td>
+  <td style="padding:10px; background:#FFF3E0; border-radius:5px;">
+    <strong style="font-size:24px; color:#FF9800;"><<[Items_Observacion]>></strong><br/>
+    Observaciones
+  </td>
+  <td style="padding:10px; background:#F5F5F5; border-radius:5px;">
+    <strong style="font-size:24px; color:#333;"><<[Total_Items]>></strong><br/>
+    Total Ítems
+  </td>
+</tr>
+</table>
+
+<!-- Desglose SSOMA -->
+<table style="width:100%; margin:10px 0;">
+<tr>
+  <td style="padding:8px; text-align:center;">
+    <strong>SEGURIDAD</strong><br/>
+    NC: <span class="no-conforme"><<[Items_Seguridad_NC]>></span>
+  </td>
+  <td style="padding:8px; text-align:center;">
+    <strong>SALUD OCUPACIONAL</strong><br/>
+    NC: <span class="no-conforme"><<[Items_Salud_NC]>></span>
+  </td>
+  <td style="padding:8px; text-align:center;">
+    <strong>MEDIO AMBIENTE</strong><br/>
+    NC: <span class="no-conforme"><<[Items_Ambiente_NC]>></span>
+  </td>
+</tr>
+</table>
+
+<!-- ============= DETALLE DE ITEMS ============= -->
+<div class="section-title">3. DETALLE DE EVALUACIÓN</div>
+
+<!-- Sub-sección SEGURIDAD -->
+<p><strong>3.1 SEGURIDAD</strong></p>
+<table class="items">
+<tr>
+  <th style="width:5%;">#</th>
+  <th style="width:15%;">Subcategoría</th>
+  <th style="width:25%;">Descripción</th>
+  <th style="width:10%;">Resultado</th>
+  <th style="width:8%;">Riesgo</th>
+  <th style="width:8%;">Puntaje</th>
+  <th style="width:29%;">Hallazgo</th>
+</tr>
+<<START: Items_Inspeccion[ID_Inspeccion = [_THISROW].[ID_Inspeccion] AND Categoria_SSOMA = "Seguridad"]>>
+<tr>
+  <td><<[Orden]>></td>
+  <td><<[Nombre_Categoria_Display]>></td>
+  <td><<[Descripcion_Item]>></td>
+  <td class="<<IF([Cumple]="Conforme","conforme",IF([Cumple]="No Conforme","no-conforme",IF([Cumple]="Observación","observacion","no-aplica")))>>">
+    <<[Cumple]>>
+  </td>
+  <td>
+    <<IF(ISNOTBLANK([Nivel_Riesgo]),
+      CONCATENATE("<span class='badge badge-", LOWER([Nivel_Riesgo]), "'>", [Nivel_Riesgo], "</span>"),
+      "-"
+    )>>
+  </td>
+  <td style="text-align:center;"><<[Puntaje]>>/10</td>
+  <td><<[Hallazgo]>></td>
+</tr>
+<<END>>
+
+<!-- Sub-sección SALUD OCUPACIONAL -->
+<p><strong>3.2 SALUD OCUPACIONAL</strong></p>
+<table class="items">
+<tr>
+  <th style="width:5%;">#</th>
+  <th style="width:15%;">Subcategoría</th>
+  <th style="width:25%;">Descripción</th>
+  <th style="width:10%;">Resultado</th>
+  <th style="width:8%;">Riesgo</th>
+  <th style="width:8%;">Puntaje</th>
+  <th style="width:29%;">Hallazgo</th>
+</tr>
+<<START: Items_Inspeccion[ID_Inspeccion = [_THISROW].[ID_Inspeccion] AND Categoria_SSOMA = "Salud Ocupacional"]>>
+<tr>
+  <td><<[Orden]>></td>
+  <td><<[Nombre_Categoria_Display]>></td>
+  <td><<[Descripcion_Item]>></td>
+  <td class="<<IF([Cumple]="Conforme","conforme",IF([Cumple]="No Conforme","no-conforme",IF([Cumple]="Observación","observacion","no-aplica")))>>">
+    <<[Cumple]>>
+  </td>
+  <td>
+    <<IF(ISNOTBLANK([Nivel_Riesgo]),
+      CONCATENATE("<span class='badge badge-", LOWER([Nivel_Riesgo]), "'>", [Nivel_Riesgo], "</span>"),
+      "-"
+    )>>
+  </td>
+  <td style="text-align:center;"><<[Puntaje]>>/10</td>
+  <td><<[Hallazgo]>></td>
+</tr>
+<<END>>
+
+<!-- Sub-sección MEDIO AMBIENTE -->
+<p><strong>3.3 MEDIO AMBIENTE</strong></p>
+<table class="items">
+<tr>
+  <th style="width:5%;">#</th>
+  <th style="width:15%;">Subcategoría</th>
+  <th style="width:25%;">Descripción</th>
+  <th style="width:10%;">Resultado</th>
+  <th style="width:8%;">Riesgo</th>
+  <th style="width:8%;">Puntaje</th>
+  <th style="width:29%;">Hallazgo</th>
+</tr>
+<<START: Items_Inspeccion[ID_Inspeccion = [_THISROW].[ID_Inspeccion] AND Categoria_SSOMA = "Medio Ambiente"]>>
+<tr>
+  <td><<[Orden]>></td>
+  <td><<[Nombre_Categoria_Display]>></td>
+  <td><<[Descripcion_Item]>></td>
+  <td class="<<IF([Cumple]="Conforme","conforme",IF([Cumple]="No Conforme","no-conforme",IF([Cumple]="Observación","observacion","no-aplica")))>>">
+    <<[Cumple]>>
+  </td>
+  <td>
+    <<IF(ISNOTBLANK([Nivel_Riesgo]),
+      CONCATENATE("<span class='badge badge-", LOWER([Nivel_Riesgo]), "'>", [Nivel_Riesgo], "</span>"),
+      "-"
+    )>>
+  </td>
+  <td style="text-align:center;"><<[Puntaje]>>/10</td>
+  <td><<[Hallazgo]>></td>
+</tr>
+<<END>>
+
+<!-- ============= ACCIONES CORRECTIVAS ============= -->
+<div class="section-title">4. ACCIONES CORRECTIVAS</div>
+
+<table class="items">
+<tr>
+  <th style="width:8%;">ID</th>
+  <th style="width:20%;">Hallazgo</th>
+  <th style="width:20%;">Acción</th>
+  <th style="width:12%;">Responsable</th>
+  <th style="width:10%;">Prioridad</th>
+  <th style="width:10%;">Compromiso</th>
+  <th style="width:10%;">Estado</th>
+</tr>
+<<START: Acciones_Correctivas[ID_Inspeccion = [_THISROW].[ID_Inspeccion]]>>
+<tr>
+  <td><<[ID_Accion]>></td>
+  <td><<[Descripcion_Hallazgo]>></td>
+  <td><<[Descripcion_Accion]>></td>
+  <td><<[Nombre_Responsable_Display]>></td>
+  <td>
+    <span class="badge badge-<<SWITCH([Prioridad],
+      "Inmediata (Riesgo Inminente)", "critico",
+      "24 Horas", "alto",
+      "48 Horas", "medio",
+      "bajo")>>">
+      <<[Prioridad]>>
+    </span>
+  </td>
+  <td><<TEXT([Fecha_Compromiso], "DD/MM/YYYY")>></td>
+  <td><<[Estado_Accion]>></td>
+</tr>
+<<END>>
+</table>
+
+<<IF(ISBLANK(SELECT(Acciones_Correctivas[ID_Accion], [ID_Inspeccion] = [_THISROW].[ID_Inspeccion])),
+  "<p style='text-align:center; color:#4CAF50;'><em>No se generaron acciones correctivas en esta inspección.</em></p>",
+  ""
+)>>
+
+<!-- ============= EVIDENCIA FOTOGRÁFICA ============= -->
+<div class="section-title">5. EVIDENCIA FOTOGRÁFICA</div>
+
+<<IF(ISNOTBLANK([Foto_Panoramica]),
+  CONCATENATE(
+    "<p><strong>Vista panorámica del área:</strong></p>",
+    "<img src='<<[Foto_Panoramica]>>' style='max-width:100%; border:1px solid #ddd; border-radius:5px;'/>"
+  ),
+  ""
+)>>
+
+<!-- ============= OBSERVACIONES GENERALES ============= -->
+<div class="section-title">6. OBSERVACIONES GENERALES</div>
+<p><<IF(ISNOTBLANK([Observaciones_Generales]), [Observaciones_Generales], "Sin observaciones adicionales.")>></p>
+
+<!-- ============= FIRMAS ============= -->
+<div class="section-title">7. FIRMAS</div>
+
+<div style="text-align:center; margin-top:20px;">
+  <div class="signature-area">
+    <<IF(ISNOTBLANK([Firma_Inspector]),
+      CONCATENATE("<img src='", [Firma_Inspector], "' style='max-height:80px;'/>"),
+      ""
+    )>>
+    <div class="signature-line">
+      <strong>Inspector Principal</strong><br/>
+      <<[Nombre_Inspector_Display]>><br/>
+      Fecha: <<TEXT([Fecha_Inspeccion], "DD/MM/YYYY")>>
+    </div>
+  </div>
+
+  <div class="signature-area">
+    <<IF(ISNOTBLANK([Firma_Supervisor]),
+      CONCATENATE("<img src='", [Firma_Supervisor], "' style='max-height:80px;'/>"),
+      ""
+    )>>
+    <div class="signature-line">
+      <strong>Supervisor de Área</strong><br/>
+      <<[Area_Inspeccion].[Supervisor].[Nombre_Completo]>><br/>
+      Fecha: <<TEXT(NOW(), "DD/MM/YYYY")>>
+    </div>
+  </div>
+</div>
+
+<!-- ============= PIE DE PÁGINA ============= -->
+<div class="footer">
+  <strong>Sistema de Gestión SSOMA</strong> |
+  Documento generado automáticamente el <<TEXT(NOW(), "DD/MM/YYYY HH:MM")>> |
+  <<[ID_Inspeccion]>> |
+  Este documento es de uso interno y confidencial.
+</div>
+
+</body>
+</html>
+
+<<END>>
+
+
+================================================================================
+FÓRMULA PARA GENERAR URL DEL PDF
+================================================================================
+
+CONCATENAR (para acción "Generar PDF"):
+
+CONCATENATE(
+  "https://www.appsheet.com/template/gettablefileurl",
+  "?appName=", ENCODEURL(CONTEXT("AppName")),
+  "&tableName=", ENCODEURL("Inspecciones"),
+  "&fileName=", ENCODEURL(
+    CONCATENATE(
+      "Reportes/Inspeccion_SSOMA_",
+      [ID_Inspeccion],
+      "_",
+      TEXT([Fecha_Inspeccion], "YYYYMMDD"),
+      ".pdf"
+    )
+  )
+)

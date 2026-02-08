@@ -1,0 +1,310 @@
+================================================================================
+  MODELO DE DATOS - INSPECCIÓN SSOMA (AppSheet)
+  Seguridad, Salud Ocupacional y Medio Ambiente
+================================================================================
+
+================================================================================
+TABLA 1: INSPECCIONES
+================================================================================
+Descripción: Tabla principal que registra cada inspección SSOMA realizada.
+
+Columnas:
+─────────────────────────────────────────────────────────────────────────────────
+| Campo                  | Tipo         | Clave | Requerido | Descripción                        |
+─────────────────────────────────────────────────────────────────────────────────
+| ID_Inspeccion          | Text         | PK    | Sí        | Identificador único auto-generado  |
+| Fecha_Inspeccion       | Date         |       | Sí        | Fecha de la inspección             |
+| Hora_Inicio            | Time         |       | Sí        | Hora de inicio                     |
+| Hora_Fin               | Time         |       | No        | Hora de finalización               |
+| Tipo_Inspeccion        | Enum         |       | Sí        | Tipo de inspección                 |
+| Proyecto               | Ref          |       | Sí        | Referencia a tabla Proyectos       |
+| Area_Inspeccion        | Ref          |       | Sí        | Referencia a tabla Áreas           |
+| Inspector_Principal    | Ref          |       | Sí        | Referencia a tabla Personal        |
+| Inspector_Apoyo        | Ref          |       | No        | Segundo inspector (opcional)       |
+| Turno                  | Enum         |       | Sí        | Día / Noche                        |
+| Estado                 | Enum         |       | Sí        | Programada/En Curso/Completada/Cerrada |
+| Nivel_Riesgo_General   | Enum         |       | No        | Bajo/Medio/Alto/Crítico (calculado)|
+| Puntaje_Total          | Number       |       | No        | Puntaje total calculado            |
+| Puntaje_Maximo         | Number       |       | No        | Puntaje máximo posible             |
+| Porcentaje_Cumplimiento| Decimal      |       | No        | % de cumplimiento calculado        |
+| Observaciones_Generales| LongText     |       | No        | Comentarios generales              |
+| Foto_Panoramica        | Image        |       | No        | Foto general del área              |
+| Firma_Inspector        | Signature    |       | No        | Firma del inspector                |
+| Firma_Supervisor       | Signature    |       | No        | Firma del supervisor de área       |
+| Latitud                | Decimal      |       | No        | Coordenada GPS                     |
+| Longitud               | Decimal      |       | No        | Coordenada GPS                     |
+| Creado_Por             | Text         |       | Sí        | Usuario que creó el registro       |
+| Fecha_Creacion         | DateTime     |       | Sí        | Timestamp de creación              |
+| Modificado_Por         | Text         |       | No        | Último usuario que modificó        |
+| Fecha_Modificacion     | DateTime     |       | No        | Timestamp de última modificación   |
+─────────────────────────────────────────────────────────────────────────────────
+
+Valores Enum - Tipo_Inspeccion:
+  - Inspección Rutinaria
+  - Inspección Planificada
+  - Inspección Especial
+  - Inspección Pre-Operacional
+  - Inspección Post-Incidente
+  - Auditoría Interna
+
+Valores Enum - Estado:
+  - Programada
+  - En Curso
+  - Completada
+  - Cerrada
+  - Cancelada
+
+
+================================================================================
+TABLA 2: ITEMS_INSPECCION
+================================================================================
+Descripción: Ítems individuales evaluados durante la inspección.
+
+Columnas:
+─────────────────────────────────────────────────────────────────────────────────
+| Campo                  | Tipo         | Clave | Requerido | Descripción                        |
+─────────────────────────────────────────────────────────────────────────────────
+| ID_Item                | Text         | PK    | Sí        | Identificador único auto-generado  |
+| ID_Inspeccion          | Ref          |       | Sí        | Referencia a Inspecciones          |
+| Categoria_SSOMA        | Enum         |       | Sí        | Seguridad/Salud/Medio Ambiente     |
+| Subcategoria           | Ref          |       | Sí        | Referencia a Categorías            |
+| Descripcion_Item       | Text         |       | Sí        | Descripción del ítem evaluado      |
+| Cumple                 | Enum         |       | Sí        | Conforme/No Conforme/No Aplica/Observación |
+| Puntaje                | Number       |       | No        | Puntaje asignado (0-10)            |
+| Nivel_Riesgo           | Enum         |       | No        | Bajo/Medio/Alto/Crítico            |
+| Hallazgo               | LongText     |       | No        | Descripción del hallazgo           |
+| Foto_Evidencia_1       | Image        |       | No        | Primera foto de evidencia          |
+| Foto_Evidencia_2       | Image        |       | No        | Segunda foto de evidencia          |
+| Requiere_Accion        | Yes/No       |       | No        | ¿Requiere acción correctiva?       |
+| Prioridad              | Enum         |       | No        | Inmediata/24h/48h/7días/30días     |
+| Comentarios            | LongText     |       | No        | Comentarios adicionales            |
+| Orden                  | Number       |       | No        | Orden de visualización             |
+─────────────────────────────────────────────────────────────────────────────────
+
+Valores Enum - Categoria_SSOMA:
+  - Seguridad
+  - Salud Ocupacional
+  - Medio Ambiente
+
+Valores Enum - Cumple:
+  - Conforme (C)
+  - No Conforme (NC)
+  - No Aplica (NA)
+  - Observación (OBS)
+
+Valores Enum - Nivel_Riesgo:
+  - Bajo
+  - Medio
+  - Alto
+  - Crítico
+
+Valores Enum - Prioridad:
+  - Inmediata (Riesgo Inminente)
+  - 24 Horas
+  - 48 Horas
+  - 7 Días
+  - 30 Días
+
+
+================================================================================
+TABLA 3: CATEGORIAS_INSPECCION
+================================================================================
+Descripción: Catálogo de categorías y subcategorías de inspección.
+
+Columnas:
+─────────────────────────────────────────────────────────────────────────────────
+| Campo                  | Tipo         | Clave | Requerido | Descripción                        |
+─────────────────────────────────────────────────────────────────────────────────
+| ID_Categoria           | Text         | PK    | Sí        | Identificador único                |
+| Categoria_SSOMA        | Enum         |       | Sí        | Seguridad/Salud/Medio Ambiente     |
+| Nombre_Subcategoria    | Text         |       | Sí        | Nombre de la subcategoría          |
+| Descripcion            | Text         |       | No        | Descripción detallada              |
+| Peso_Ponderacion       | Decimal      |       | No        | Peso para cálculo de puntaje       |
+| Activo                 | Yes/No       |       | Sí        | Estado activo/inactivo             |
+| Orden                  | Number       |       | No        | Orden de visualización             |
+─────────────────────────────────────────────────────────────────────────────────
+
+Datos Iniciales - SEGURIDAD:
+  - SEG-001 | Equipos de Protección Personal (EPP)
+  - SEG-002 | Señalización y Demarcación
+  - SEG-003 | Equipos Contra Incendios
+  - SEG-004 | Orden y Limpieza (5S)
+  - SEG-005 | Herramientas y Equipos
+  - SEG-006 | Protección de Maquinaria
+  - SEG-007 | Trabajos en Altura
+  - SEG-008 | Espacios Confinados
+  - SEG-009 | Excavaciones y Zanjas
+  - SEG-010 | Trabajos en Caliente
+  - SEG-011 | Izaje y Maniobras
+  - SEG-012 | Instalaciones Eléctricas
+  - SEG-013 | Almacenamiento de Materiales
+  - SEG-014 | Vías de Evacuación y Emergencia
+
+Datos Iniciales - SALUD OCUPACIONAL:
+  - SAL-001 | Ergonomía
+  - SAL-002 | Ruido Ocupacional
+  - SAL-003 | Iluminación
+  - SAL-004 | Ventilación
+  - SAL-005 | Exposición a Químicos
+  - SAL-006 | Estrés Térmico
+  - SAL-007 | Material Particulado / Polvo
+  - SAL-008 | Vibración
+  - SAL-009 | Servicios Higiénicos
+  - SAL-010 | Agua y Alimentación
+  - SAL-011 | Botiquín y Primeros Auxilios
+
+Datos Iniciales - MEDIO AMBIENTE:
+  - AMB-001 | Manejo de Residuos Sólidos
+  - AMB-002 | Residuos Peligrosos
+  - AMB-003 | Derrames y Contención
+  - AMB-004 | Emisiones Atmosféricas
+  - AMB-005 | Efluentes y Aguas Residuales
+  - AMB-006 | Ruido Ambiental
+  - AMB-007 | Almacenamiento de Sustancias Peligrosas
+  - AMB-008 | Protección del Suelo
+  - AMB-009 | Flora y Fauna
+  - AMB-010 | Gestión del Agua
+
+
+================================================================================
+TABLA 4: ACCIONES_CORRECTIVAS
+================================================================================
+Descripción: Seguimiento de acciones correctivas derivadas de la inspección.
+
+Columnas:
+─────────────────────────────────────────────────────────────────────────────────
+| Campo                  | Tipo         | Clave | Requerido | Descripción                        |
+─────────────────────────────────────────────────────────────────────────────────
+| ID_Accion              | Text         | PK    | Sí        | Identificador único auto-generado  |
+| ID_Inspeccion          | Ref          |       | Sí        | Referencia a Inspecciones          |
+| ID_Item                | Ref          |       | Sí        | Referencia a Items_Inspeccion      |
+| Descripcion_Hallazgo   | LongText     |       | Sí        | Descripción detallada del hallazgo |
+| Tipo_Accion            | Enum         |       | Sí        | Correctiva/Preventiva/Mejora       |
+| Descripcion_Accion     | LongText     |       | Sí        | Acción a implementar               |
+| Responsable            | Ref          |       | Sí        | Referencia a tabla Personal        |
+| Fecha_Compromiso       | Date         |       | Sí        | Fecha límite de implementación     |
+| Fecha_Ejecucion        | Date         |       | No        | Fecha real de ejecución            |
+| Estado_Accion          | Enum         |       | Sí        | Pendiente/En Proceso/Completada/Vencida |
+| Prioridad              | Enum         |       | Sí        | Inmediata/24h/48h/7días/30días     |
+| Foto_Antes             | Image        |       | No        | Foto del hallazgo                  |
+| Foto_Despues           | Image        |       | No        | Foto después de la corrección      |
+| Costo_Estimado         | Decimal      |       | No        | Costo estimado de la acción        |
+| Verificado_Por         | Ref          |       | No        | Persona que verificó               |
+| Fecha_Verificacion     | Date         |       | No        | Fecha de verificación              |
+| Comentarios_Cierre     | LongText     |       | No        | Comentarios al cerrar la acción    |
+| Eficaz                 | Yes/No       |       | No        | ¿Fue eficaz la acción?             |
+─────────────────────────────────────────────────────────────────────────────────
+
+Valores Enum - Tipo_Accion:
+  - Acción Correctiva
+  - Acción Preventiva
+  - Oportunidad de Mejora
+
+Valores Enum - Estado_Accion:
+  - Pendiente
+  - En Proceso
+  - Completada
+  - Vencida
+  - Cancelada
+
+
+================================================================================
+TABLA 5: PERSONAL
+================================================================================
+Descripción: Registro del personal involucrado en inspecciones.
+
+Columnas:
+─────────────────────────────────────────────────────────────────────────────────
+| Campo                  | Tipo         | Clave | Requerido | Descripción                        |
+─────────────────────────────────────────────────────────────────────────────────
+| ID_Personal            | Text         | PK    | Sí        | Identificador único                |
+| Nombres                | Text         |       | Sí        | Nombres del trabajador             |
+| Apellidos              | Text         |       | Sí        | Apellidos del trabajador           |
+| DNI                    | Text         |       | Sí        | Documento de identidad             |
+| Cargo                  | Text         |       | Sí        | Cargo o puesto                     |
+| Area                   | Ref          |       | Sí        | Área de trabajo                    |
+| Empresa                | Text         |       | Sí        | Empresa o contratista              |
+| Email                  | Email        |       | Sí        | Correo electrónico                 |
+| Telefono               | Phone        |       | No        | Número de teléfono                 |
+| Es_Inspector           | Yes/No       |       | Sí        | ¿Habilitado como inspector?        |
+| Es_Supervisor          | Yes/No       |       | Sí        | ¿Es supervisor de área?            |
+| Foto                   | Image        |       | No        | Foto del trabajador                |
+| Activo                 | Yes/No       |       | Sí        | Estado activo/inactivo             |
+─────────────────────────────────────────────────────────────────────────────────
+
+
+================================================================================
+TABLA 6: PROYECTOS
+================================================================================
+Descripción: Registro de proyectos u obras donde se realizan inspecciones.
+
+Columnas:
+─────────────────────────────────────────────────────────────────────────────────
+| Campo                  | Tipo         | Clave | Requerido | Descripción                        |
+─────────────────────────────────────────────────────────────────────────────────
+| ID_Proyecto            | Text         | PK    | Sí        | Identificador único                |
+| Nombre_Proyecto        | Text         |       | Sí        | Nombre del proyecto                |
+| Codigo_Proyecto        | Text         |       | Sí        | Código interno del proyecto        |
+| Cliente                | Text         |       | No        | Nombre del cliente                 |
+| Ubicacion              | Text         |       | Sí        | Ubicación del proyecto             |
+| Fecha_Inicio           | Date         |       | Sí        | Fecha de inicio del proyecto       |
+| Fecha_Fin              | Date         |       | No        | Fecha estimada de finalización     |
+| Responsable_SSOMA      | Ref          |       | Sí        | Responsable SSOMA del proyecto     |
+| Estado_Proyecto        | Enum         |       | Sí        | Activo/Paralizado/Finalizado       |
+| Activo                 | Yes/No       |       | Sí        | Estado activo/inactivo             |
+─────────────────────────────────────────────────────────────────────────────────
+
+
+================================================================================
+TABLA 7: AREAS
+================================================================================
+Descripción: Áreas de trabajo dentro de cada proyecto.
+
+Columnas:
+─────────────────────────────────────────────────────────────────────────────────
+| Campo                  | Tipo         | Clave | Requerido | Descripción                        |
+─────────────────────────────────────────────────────────────────────────────────
+| ID_Area                | Text         | PK    | Sí        | Identificador único                |
+| Nombre_Area            | Text         |       | Sí        | Nombre del área                    |
+| ID_Proyecto            | Ref          |       | Sí        | Referencia al proyecto             |
+| Supervisor             | Ref          |       | No        | Supervisor del área                |
+| Nivel_Riesgo_Base      | Enum         |       | No        | Bajo/Medio/Alto/Crítico            |
+| Activo                 | Yes/No       |       | Sí        | Estado activo/inactivo             |
+─────────────────────────────────────────────────────────────────────────────────
+
+
+================================================================================
+TABLA 8: CHECKLIST_PLANTILLAS
+================================================================================
+Descripción: Plantillas de checklist predefinidas para cada tipo de inspección.
+
+Columnas:
+─────────────────────────────────────────────────────────────────────────────────
+| Campo                  | Tipo         | Clave | Requerido | Descripción                        |
+─────────────────────────────────────────────────────────────────────────────────
+| ID_Plantilla_Item      | Text         | PK    | Sí        | Identificador único                |
+| Tipo_Inspeccion        | Enum         |       | Sí        | Tipo de inspección asociada        |
+| Categoria_SSOMA        | Enum         |       | Sí        | Seguridad/Salud/Medio Ambiente     |
+| ID_Categoria           | Ref          |       | Sí        | Referencia a Categorías            |
+| Pregunta               | Text         |       | Sí        | Pregunta o ítem de verificación    |
+| Criterio_Evaluacion    | LongText     |       | No        | Criterio para evaluar              |
+| Peso                   | Number       |       | No        | Peso del ítem (1-10)              |
+| Orden                  | Number       |       | Sí        | Orden de presentación              |
+| Activo                 | Yes/No       |       | Sí        | Estado activo/inactivo             |
+─────────────────────────────────────────────────────────────────────────────────
+
+
+================================================================================
+RELACIONES ENTRE TABLAS
+================================================================================
+
+Inspecciones (1) ──── (N) Items_Inspeccion
+Inspecciones (1) ──── (N) Acciones_Correctivas
+Items_Inspeccion (1) ──── (N) Acciones_Correctivas
+Proyectos (1) ──── (N) Areas
+Proyectos (1) ──── (N) Inspecciones
+Areas (1) ──── (N) Inspecciones
+Personal (1) ──── (N) Inspecciones (como Inspector)
+Personal (1) ──── (N) Acciones_Correctivas (como Responsable)
+Categorias_Inspeccion (1) ──── (N) Items_Inspeccion
+Checklist_Plantillas (N) ──── (1) Categorias_Inspeccion
