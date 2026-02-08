@@ -1,0 +1,386 @@
+================================================================================
+  DASHBOARD Y KPIs - INSPECCIÓN SSOMA (AppSheet)
+================================================================================
+
+================================================================================
+SECCIÓN 1: TARJETAS KPI (Grouping / Aggregate)
+================================================================================
+
+--------------------------------------------------------------------------------
+KPI 1: Total Inspecciones del Mes
+--------------------------------------------------------------------------------
+Fórmula:
+  COUNT(
+    SELECT(
+      Inspecciones[ID_Inspeccion],
+      AND(
+        MONTH([Fecha_Inspeccion]) = MONTH(TODAY()),
+        YEAR([Fecha_Inspeccion]) = YEAR(TODAY())
+      )
+    )
+  )
+Icono: assignment
+Color: #2196F3 (Azul)
+
+--------------------------------------------------------------------------------
+KPI 2: Porcentaje Promedio de Cumplimiento (Mes)
+--------------------------------------------------------------------------------
+Fórmula:
+  ROUND(
+    AVERAGE(
+      SELECT(
+        Inspecciones[Porcentaje_Cumplimiento_Calc],
+        AND(
+          [Estado] = "Completada",
+          MONTH([Fecha_Inspeccion]) = MONTH(TODAY()),
+          YEAR([Fecha_Inspeccion]) = YEAR(TODAY())
+        )
+      )
+    ),
+    1
+  )
+Formato: ##.#%
+Icono: trending_up
+Color dinámico:
+  IF(valor >= 90, "#4CAF50",
+    IF(valor >= 70, "#FFC107",
+      IF(valor >= 50, "#FF9800", "#F44336")))
+
+--------------------------------------------------------------------------------
+KPI 3: No Conformidades del Mes
+--------------------------------------------------------------------------------
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [Cumple] = "No Conforme",
+        IN(
+          [ID_Inspeccion],
+          SELECT(
+            Inspecciones[ID_Inspeccion],
+            AND(
+              MONTH([Fecha_Inspeccion]) = MONTH(TODAY()),
+              YEAR([Fecha_Inspeccion]) = YEAR(TODAY())
+            )
+          )
+        )
+      )
+    )
+  )
+Icono: warning
+Color: #F44336 (Rojo)
+
+--------------------------------------------------------------------------------
+KPI 4: Acciones Correctivas Pendientes
+--------------------------------------------------------------------------------
+Fórmula:
+  COUNT(
+    SELECT(
+      Acciones_Correctivas[ID_Accion],
+      OR(
+        [Estado_Accion] = "Pendiente",
+        [Estado_Accion] = "En Proceso"
+      )
+    )
+  )
+Icono: pending_actions
+Color: #FF9800 (Naranja)
+
+--------------------------------------------------------------------------------
+KPI 5: Acciones Vencidas
+--------------------------------------------------------------------------------
+Fórmula:
+  COUNT(
+    SELECT(
+      Acciones_Correctivas[ID_Accion],
+      AND(
+        [Estado_Accion] <> "Completada",
+        [Estado_Accion] <> "Cancelada",
+        [Fecha_Compromiso] < TODAY()
+      )
+    )
+  )
+Icono: alarm
+Color: #D32F2F (Rojo oscuro)
+
+--------------------------------------------------------------------------------
+KPI 6: Índice de Cierre de Acciones (%)
+--------------------------------------------------------------------------------
+Fórmula:
+  IF(
+    COUNT(Acciones_Correctivas[ID_Accion]) = 0,
+    100,
+    ROUND(
+      (COUNT(
+        SELECT(
+          Acciones_Correctivas[ID_Accion],
+          [Estado_Accion] = "Completada"
+        )
+      ) / COUNT(Acciones_Correctivas[ID_Accion])) * 100,
+      1
+    )
+  )
+Formato: ##.#%
+Icono: check_circle_outline
+Color: #4CAF50 (Verde)
+
+--------------------------------------------------------------------------------
+KPI 7: Inspecciones Programadas Pendientes
+--------------------------------------------------------------------------------
+Fórmula:
+  COUNT(
+    SELECT(
+      Inspecciones[ID_Inspeccion],
+      AND(
+        [Estado] = "Programada",
+        [Fecha_Inspeccion] >= TODAY()
+      )
+    )
+  )
+Icono: schedule
+Color: #9C27B0 (Púrpura)
+
+--------------------------------------------------------------------------------
+KPI 8: Riesgos Críticos Abiertos
+--------------------------------------------------------------------------------
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [Nivel_Riesgo] = "Crítico",
+        [Cumple] = "No Conforme",
+        NOT([Tiene_Accion_Correctiva]),
+        OR(
+          [Estado_Accion_Asociada] = "Sin Acción Creada",
+          [Estado_Accion_Asociada] = "Pendiente",
+          [Estado_Accion_Asociada] = "En Proceso"
+        )
+      )
+    )
+  )
+Icono: dangerous
+Color: #B71C1C (Rojo intenso)
+
+
+================================================================================
+SECCIÓN 2: GRÁFICOS (Chart Views)
+================================================================================
+
+--------------------------------------------------------------------------------
+GRÁFICO 1: Tendencia de Cumplimiento Mensual
+--------------------------------------------------------------------------------
+Nombre: Grafico_Tendencia_Cumplimiento
+Tipo: Line Chart
+Fuente: Inspecciones (Completadas)
+Eje X: Mes (CONCATENATE(TEXT([Fecha_Inspeccion], "YYYY-"), TEXT(MONTH([Fecha_Inspeccion]), "00")))
+Eje Y: AVERAGE([Porcentaje_Cumplimiento_Calc])
+Agrupación: Ninguna
+Período: Últimos 12 meses
+
+Fórmula Datos Eje X:
+  ORDERBY(
+    SELECT(
+      Inspecciones[Fecha_Inspeccion],
+      AND(
+        [Estado] = "Completada",
+        [Fecha_Inspeccion] >= TODAY() - 365
+      )
+    ),
+    [Fecha_Inspeccion], FALSE
+  )
+
+--------------------------------------------------------------------------------
+GRÁFICO 2: Distribución por Categoría SSOMA
+--------------------------------------------------------------------------------
+Nombre: Grafico_Distribucion_SSOMA
+Tipo: Pie Chart
+Fuente: Items_Inspeccion (No Conformes del mes)
+Categoría: Categoria_SSOMA
+Valor: COUNT([ID_Item])
+Colores:
+  Seguridad: #F44336
+  Salud Ocupacional: #2196F3
+  Medio Ambiente: #4CAF50
+
+--------------------------------------------------------------------------------
+GRÁFICO 3: No Conformidades por Subcategoría (Top 10)
+--------------------------------------------------------------------------------
+Nombre: Grafico_NC_Subcategoria
+Tipo: Bar Chart (Horizontal)
+Fuente: Items_Inspeccion
+Categoría: [Nombre_Categoria_Display]
+Valor: COUNT donde [Cumple] = "No Conforme"
+Orden: Descendente por conteo
+Límite: Top 10
+
+--------------------------------------------------------------------------------
+GRÁFICO 4: Estado de Acciones Correctivas
+--------------------------------------------------------------------------------
+Nombre: Grafico_Estado_Acciones
+Tipo: Donut Chart
+Fuente: Acciones_Correctivas
+Categoría: Estado_Accion
+Valor: COUNT([ID_Accion])
+Colores:
+  Pendiente: #FFC107
+  En Proceso: #2196F3
+  Completada: #4CAF50
+  Vencida: #F44336
+  Cancelada: #9E9E9E
+
+--------------------------------------------------------------------------------
+GRÁFICO 5: Inspecciones por Proyecto
+--------------------------------------------------------------------------------
+Nombre: Grafico_Inspecciones_Proyecto
+Tipo: Stacked Bar Chart
+Fuente: Inspecciones
+Categoría: [Proyecto].[Nombre_Proyecto]
+Valor: COUNT([ID_Inspeccion])
+Apilado por: Estado
+Período: Mes actual
+
+--------------------------------------------------------------------------------
+GRÁFICO 6: Nivel de Riesgo por Área
+--------------------------------------------------------------------------------
+Nombre: Grafico_Riesgo_Area
+Tipo: Heatmap / Grouped Bar
+Fuente: Items_Inspeccion
+Categoría: [ID_Inspeccion].[Area_Inspeccion].[Nombre_Area]
+Valor: COUNT donde [Cumple] = "No Conforme"
+Agrupación: Nivel_Riesgo
+
+--------------------------------------------------------------------------------
+GRÁFICO 7: Evolución de No Conformidades (Semanal)
+--------------------------------------------------------------------------------
+Nombre: Grafico_NC_Semanal
+Tipo: Area Chart
+Fuente: Items_Inspeccion
+Eje X: Semana del año
+Eje Y: COUNT de No Conformidades
+Período: Últimas 12 semanas
+Agrupación: Categoria_SSOMA
+
+--------------------------------------------------------------------------------
+GRÁFICO 8: Eficacia de Acciones Correctivas
+--------------------------------------------------------------------------------
+Nombre: Grafico_Eficacia_AC
+Tipo: Pie Chart
+Fuente: Acciones_Correctivas (Completadas)
+Categoría: Eficaz (Sí/No)
+Valor: COUNT([ID_Accion])
+Colores:
+  Sí: #4CAF50
+  No: #F44336
+
+
+================================================================================
+SECCIÓN 3: INDICADORES ESPECÍFICOS SSOMA
+================================================================================
+
+--- Índice de Frecuencia de No Conformidades ---
+Fórmula:
+  ROUND(
+    (COUNT(
+      SELECT(
+        Items_Inspeccion[ID_Item],
+        AND(
+          [Cumple] = "No Conforme",
+          MONTH([_THISROW].[ID_Inspeccion].[Fecha_Inspeccion]) = MONTH(TODAY()),
+          YEAR([_THISROW].[ID_Inspeccion].[Fecha_Inspeccion]) = YEAR(TODAY())
+        )
+      )
+    ) /
+    MAX(
+      COUNT(
+        SELECT(
+          Items_Inspeccion[ID_Item],
+          AND(
+            MONTH([_THISROW].[ID_Inspeccion].[Fecha_Inspeccion]) = MONTH(TODAY()),
+            YEAR([_THISROW].[ID_Inspeccion].[Fecha_Inspeccion]) = YEAR(TODAY())
+          )
+        )
+      ),
+      1
+    )) * 100,
+    2
+  )
+Descripción: NC por cada 100 ítems evaluados
+
+--- Índice de Efectividad de Inspecciones ---
+Fórmula:
+  ROUND(
+    (COUNT(
+      SELECT(
+        Inspecciones[ID_Inspeccion],
+        AND(
+          [Estado] = "Completada",
+          [Porcentaje_Cumplimiento_Calc] >= 85,
+          MONTH([Fecha_Inspeccion]) = MONTH(TODAY()),
+          YEAR([Fecha_Inspeccion]) = YEAR(TODAY())
+        )
+      )
+    ) /
+    MAX(
+      COUNT(
+        SELECT(
+          Inspecciones[ID_Inspeccion],
+          AND(
+            [Estado] = "Completada",
+            MONTH([Fecha_Inspeccion]) = MONTH(TODAY()),
+            YEAR([Fecha_Inspeccion]) = YEAR(TODAY())
+          )
+        )
+      ),
+      1
+    )) * 100,
+    1
+  )
+Descripción: % de inspecciones con cumplimiento >= 85%
+
+--- Tiempo Promedio de Cierre de Acciones (días) ---
+Fórmula:
+  ROUND(
+    AVERAGE(
+      SELECT(
+        Acciones_Correctivas[Fecha_Ejecucion] - Acciones_Correctivas[Fecha_Compromiso],
+        AND(
+          [Estado_Accion] = "Completada",
+          ISNOTBLANK([Fecha_Ejecucion])
+        )
+      )
+    ),
+    1
+  )
+Descripción: Promedio de días para cerrar acciones correctivas
+
+
+================================================================================
+SECCIÓN 4: TABLA RESUMEN MENSUAL (Columna Virtual en Proyectos)
+================================================================================
+
+--- Resumen_SSOMA_Mensual ---
+Fórmula:
+  CONCATENATE(
+    "📊 RESUMEN SSOMA - ", TEXT(TODAY(), "MMMM YYYY"), CHAR(10),
+    "━━━━━━━━━━━━━━━━━━━━━━━━", CHAR(10),
+    "Inspecciones realizadas: ",
+      COUNT(SELECT(Inspecciones[ID_Inspeccion],
+        AND([Proyecto] = [_THISROW].[ID_Proyecto],
+          [Estado] = "Completada",
+          MONTH([Fecha_Inspeccion]) = MONTH(TODAY())))),
+    CHAR(10),
+    "Cumplimiento promedio: ",
+      ROUND(AVERAGE(SELECT(Inspecciones[Porcentaje_Cumplimiento_Calc],
+        AND([Proyecto] = [_THISROW].[ID_Proyecto],
+          [Estado] = "Completada",
+          MONTH([Fecha_Inspeccion]) = MONTH(TODAY())))), 1),
+    "%", CHAR(10),
+    "No Conformidades: ",
+      [Items_Seguridad_NC_Proy] + [Items_Salud_NC_Proy] + [Items_Ambiente_NC_Proy],
+    CHAR(10),
+    "Acciones abiertas: ", [Acciones_Abiertas_Proy],
+    CHAR(10),
+    "━━━━━━━━━━━━━━━━━━━━━━━━"
+  )

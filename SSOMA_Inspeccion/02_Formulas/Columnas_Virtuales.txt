@@ -1,0 +1,475 @@
+================================================================================
+  COLUMNAS VIRTUALES (Virtual Columns) - INSPECCIÓN SSOMA
+================================================================================
+
+================================================================================
+TABLA: INSPECCIONES - Columnas Virtuales
+================================================================================
+
+--- VC_Nombre_Inspector (Texto descriptivo del inspector) ---
+Nombre: Nombre_Inspector_Display
+Fórmula:
+  CONCATENATE(
+    SELECT(Personal[Nombres], [ID_Personal] = [_THISROW].[Inspector_Principal]),
+    " ",
+    SELECT(Personal[Apellidos], [ID_Personal] = [_THISROW].[Inspector_Principal])
+  )
+
+--- VC_Total_Items (Total de ítems evaluados) ---
+Nombre: Total_Items
+Fórmula:
+  COUNT(
+    SELECT(Items_Inspeccion[ID_Item], [ID_Inspeccion] = [_THISROW].[ID_Inspeccion])
+  )
+
+--- VC_Items_Conformes ---
+Nombre: Items_Conformes
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Cumple] = "Conforme"
+      )
+    )
+  )
+
+--- VC_Items_No_Conformes ---
+Nombre: Items_No_Conformes
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Cumple] = "No Conforme"
+      )
+    )
+  )
+
+--- VC_Items_Observacion ---
+Nombre: Items_Observacion
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Cumple] = "Observación"
+      )
+    )
+  )
+
+--- VC_Porcentaje_Cumplimiento (Cálculo automático) ---
+Nombre: Porcentaje_Cumplimiento_Calc
+Fórmula:
+  IF(
+    [Total_Items] - COUNT(
+      SELECT(
+        Items_Inspeccion[ID_Item],
+        AND(
+          [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+          [Cumple] = "No Aplica"
+        )
+      )
+    ) = 0,
+    0,
+    ROUND(
+      ([Items_Conformes] /
+        ([Total_Items] - COUNT(
+          SELECT(
+            Items_Inspeccion[ID_Item],
+            AND(
+              [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+              [Cumple] = "No Aplica"
+            )
+          )
+        ))
+      ) * 100,
+      1
+    )
+  )
+
+--- VC_Puntaje_Total_Calc ---
+Nombre: Puntaje_Total_Calc
+Fórmula:
+  SUM(
+    SELECT(
+      Items_Inspeccion[Puntaje],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Cumple] <> "No Aplica"
+      )
+    )
+  )
+
+--- VC_Puntaje_Maximo_Calc ---
+Nombre: Puntaje_Maximo_Calc
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Cumple] <> "No Aplica"
+      )
+    )
+  ) * 10
+
+--- VC_Nivel_Riesgo_Calculado ---
+Nombre: Nivel_Riesgo_Calculado
+Fórmula:
+  IF(
+    [Puntaje_Maximo_Calc] = 0,
+    "Sin Evaluar",
+    IF(
+      [Porcentaje_Cumplimiento_Calc] >= 90,
+      "Bajo",
+      IF(
+        [Porcentaje_Cumplimiento_Calc] >= 70,
+        "Medio",
+        IF(
+          [Porcentaje_Cumplimiento_Calc] >= 50,
+          "Alto",
+          "Crítico"
+        )
+      )
+    )
+  )
+
+--- VC_Color_Semaforo ---
+Nombre: Color_Semaforo
+Fórmula:
+  SWITCH(
+    [Nivel_Riesgo_Calculado],
+    "Bajo", "#4CAF50",
+    "Medio", "#FFC107",
+    "Alto", "#FF9800",
+    "Crítico", "#F44336",
+    "#9E9E9E"
+  )
+
+--- VC_Resumen_Inspeccion ---
+Nombre: Resumen_Inspeccion
+Fórmula:
+  CONCATENATE(
+    [Tipo_Inspeccion],
+    " - ",
+    SELECT(Proyectos[Nombre_Proyecto], [ID_Proyecto] = [_THISROW].[Proyecto]),
+    " | ",
+    TEXT([Fecha_Inspeccion], "DD/MM/YYYY"),
+    " | ",
+    [Porcentaje_Cumplimiento_Calc], "% Cumplimiento"
+  )
+
+--- VC_Duracion_Inspeccion ---
+Nombre: Duracion_Inspeccion
+Fórmula:
+  IF(
+    ISBLANK([Hora_Fin]),
+    "En curso",
+    CONCATENATE(
+      TEXT(
+        HOUR([Hora_Fin]) - HOUR([Hora_Inicio]),
+        "0"
+      ),
+      "h ",
+      TEXT(
+        MINUTE([Hora_Fin]) - MINUTE([Hora_Inicio]),
+        "00"
+      ),
+      "min"
+    )
+  )
+
+--- VC_Acciones_Pendientes ---
+Nombre: Acciones_Pendientes
+Fórmula:
+  COUNT(
+    SELECT(
+      Acciones_Correctivas[ID_Accion],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        OR(
+          [Estado_Accion] = "Pendiente",
+          [Estado_Accion] = "En Proceso"
+        )
+      )
+    )
+  )
+
+--- VC_Acciones_Vencidas ---
+Nombre: Acciones_Vencidas
+Fórmula:
+  COUNT(
+    SELECT(
+      Acciones_Correctivas[ID_Accion],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Estado_Accion] <> "Completada",
+        [Estado_Accion] <> "Cancelada",
+        [Fecha_Compromiso] < TODAY()
+      )
+    )
+  )
+
+--- VC_Items_Seguridad_NC ---
+Nombre: Items_Seguridad_NC
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Categoria_SSOMA] = "Seguridad",
+        [Cumple] = "No Conforme"
+      )
+    )
+  )
+
+--- VC_Items_Salud_NC ---
+Nombre: Items_Salud_NC
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Categoria_SSOMA] = "Salud Ocupacional",
+        [Cumple] = "No Conforme"
+      )
+    )
+  )
+
+--- VC_Items_Ambiente_NC ---
+Nombre: Items_Ambiente_NC
+Fórmula:
+  COUNT(
+    SELECT(
+      Items_Inspeccion[ID_Item],
+      AND(
+        [ID_Inspeccion] = [_THISROW].[ID_Inspeccion],
+        [Categoria_SSOMA] = "Medio Ambiente",
+        [Cumple] = "No Conforme"
+      )
+    )
+  )
+
+
+================================================================================
+TABLA: ITEMS_INSPECCION - Columnas Virtuales
+================================================================================
+
+--- VC_Puntaje_Automatico (según resultado de evaluación) ---
+Nombre: Puntaje_Automatico
+Fórmula:
+  SWITCH(
+    [Cumple],
+    "Conforme", 10,
+    "No Conforme",
+      SWITCH(
+        [Nivel_Riesgo],
+        "Bajo", 6,
+        "Medio", 4,
+        "Alto", 2,
+        "Crítico", 0,
+        0
+      ),
+    "Observación", 7,
+    "No Aplica", 0,
+    0
+  )
+
+--- VC_Nombre_Categoria ---
+Nombre: Nombre_Categoria_Display
+Fórmula:
+  SELECT(
+    Categorias_Inspeccion[Nombre_Subcategoria],
+    [ID_Categoria] = [_THISROW].[Subcategoria]
+  )
+
+--- VC_Tiene_Accion_Correctiva ---
+Nombre: Tiene_Accion_Correctiva
+Fórmula:
+  COUNT(
+    SELECT(
+      Acciones_Correctivas[ID_Accion],
+      [ID_Item] = [_THISROW].[ID_Item]
+    )
+  ) > 0
+
+--- VC_Estado_Accion_Asociada ---
+Nombre: Estado_Accion_Asociada
+Fórmula:
+  IF(
+    NOT([Tiene_Accion_Correctiva]),
+    IF([Requiere_Accion], "Sin Acción Creada", "N/A"),
+    ANY(
+      SELECT(
+        Acciones_Correctivas[Estado_Accion],
+        [ID_Item] = [_THISROW].[ID_Item]
+      )
+    )
+  )
+
+
+================================================================================
+TABLA: ACCIONES_CORRECTIVAS - Columnas Virtuales
+================================================================================
+
+--- VC_Dias_Restantes ---
+Nombre: Dias_Restantes
+Fórmula:
+  IF(
+    OR([Estado_Accion] = "Completada", [Estado_Accion] = "Cancelada"),
+    0,
+    [Fecha_Compromiso] - TODAY()
+  )
+
+--- VC_Estado_Semaforo ---
+Nombre: Estado_Semaforo
+Fórmula:
+  IF(
+    OR([Estado_Accion] = "Completada", [Estado_Accion] = "Cancelada"),
+    "Cerrada",
+    IF(
+      [Dias_Restantes] < 0,
+      "Vencida",
+      IF(
+        [Dias_Restantes] <= 3,
+        "Por Vencer",
+        "En Plazo"
+      )
+    )
+  )
+
+--- VC_Color_Estado ---
+Nombre: Color_Estado
+Fórmula:
+  SWITCH(
+    [Estado_Semaforo],
+    "Cerrada", "#4CAF50",
+    "En Plazo", "#2196F3",
+    "Por Vencer", "#FFC107",
+    "Vencida", "#F44336",
+    "#9E9E9E"
+  )
+
+--- VC_Nombre_Responsable ---
+Nombre: Nombre_Responsable_Display
+Fórmula:
+  CONCATENATE(
+    SELECT(Personal[Nombres], [ID_Personal] = [_THISROW].[Responsable]),
+    " ",
+    SELECT(Personal[Apellidos], [ID_Personal] = [_THISROW].[Responsable])
+  )
+
+--- VC_Dias_Retraso ---
+Nombre: Dias_Retraso
+Fórmula:
+  IF(
+    AND(
+      [Estado_Accion] <> "Completada",
+      [Estado_Accion] <> "Cancelada",
+      [Fecha_Compromiso] < TODAY()
+    ),
+    TODAY() - [Fecha_Compromiso],
+    IF(
+      AND(
+        [Estado_Accion] = "Completada",
+        [Fecha_Ejecucion] > [Fecha_Compromiso]
+      ),
+      [Fecha_Ejecucion] - [Fecha_Compromiso],
+      0
+    )
+  )
+
+
+================================================================================
+TABLA: PERSONAL - Columnas Virtuales
+================================================================================
+
+--- VC_Nombre_Completo ---
+Nombre: Nombre_Completo
+Fórmula:
+  CONCATENATE([Apellidos], ", ", [Nombres])
+
+--- VC_Total_Inspecciones_Realizadas ---
+Nombre: Total_Inspecciones
+Fórmula:
+  COUNT(
+    SELECT(
+      Inspecciones[ID_Inspeccion],
+      [Inspector_Principal] = [_THISROW].[ID_Personal]
+    )
+  )
+
+--- VC_Acciones_Asignadas_Pendientes ---
+Nombre: Acciones_Pendientes_Personal
+Fórmula:
+  COUNT(
+    SELECT(
+      Acciones_Correctivas[ID_Accion],
+      AND(
+        [Responsable] = [_THISROW].[ID_Personal],
+        OR(
+          [Estado_Accion] = "Pendiente",
+          [Estado_Accion] = "En Proceso"
+        )
+      )
+    )
+  )
+
+
+================================================================================
+TABLA: PROYECTOS - Columnas Virtuales
+================================================================================
+
+--- VC_Total_Inspecciones_Proyecto ---
+Nombre: Total_Inspecciones_Proy
+Fórmula:
+  COUNT(
+    SELECT(
+      Inspecciones[ID_Inspeccion],
+      [Proyecto] = [_THISROW].[ID_Proyecto]
+    )
+  )
+
+--- VC_Promedio_Cumplimiento ---
+Nombre: Promedio_Cumplimiento
+Fórmula:
+  ROUND(
+    AVERAGE(
+      SELECT(
+        Inspecciones[Porcentaje_Cumplimiento_Calc],
+        AND(
+          [Proyecto] = [_THISROW].[ID_Proyecto],
+          [Estado] = "Completada"
+        )
+      )
+    ),
+    1
+  )
+
+--- VC_Acciones_Abiertas_Proyecto ---
+Nombre: Acciones_Abiertas_Proy
+Fórmula:
+  COUNT(
+    SELECT(
+      Acciones_Correctivas[ID_Accion],
+      AND(
+        IN(
+          [ID_Inspeccion],
+          SELECT(
+            Inspecciones[ID_Inspeccion],
+            [Proyecto] = [_THISROW].[ID_Proyecto]
+          )
+        ),
+        OR(
+          [Estado_Accion] = "Pendiente",
+          [Estado_Accion] = "En Proceso"
+        )
+      )
+    )
+  )

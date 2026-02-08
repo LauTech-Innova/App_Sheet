@@ -1,0 +1,455 @@
+================================================================================
+  ACCIONES Y WORKFLOWS - INSPECCIÓN SSOMA (AppSheet)
+================================================================================
+
+================================================================================
+SECCIÓN 1: ACCIONES (Actions)
+================================================================================
+
+--------------------------------------------------------------------------------
+ACCIÓN 1: Iniciar Inspección
+--------------------------------------------------------------------------------
+Nombre: Iniciar_Inspeccion
+Tabla: Inspecciones
+Tipo: Data - Set values of some columns in this row
+Descripción: Cambia el estado de la inspección a "En Curso"
+Configuración:
+  Set these columns:
+    Estado = "En Curso"
+    Hora_Inicio = TIMENOW()
+  Condición (Only if):
+    [Estado] = "Programada"
+  Apariencia:
+    Display name: "Iniciar Inspección"
+    Icon: play_arrow
+    Prominence: Display prominently
+
+--------------------------------------------------------------------------------
+ACCIÓN 2: Completar Inspección
+--------------------------------------------------------------------------------
+Nombre: Completar_Inspeccion
+Tabla: Inspecciones
+Tipo: Data - Set values of some columns in this row
+Descripción: Marca la inspección como completada y calcula puntajes
+Configuración:
+  Set these columns:
+    Estado = "Completada"
+    Hora_Fin = TIMENOW()
+    Puntaje_Total = [Puntaje_Total_Calc]
+    Puntaje_Maximo = [Puntaje_Maximo_Calc]
+    Porcentaje_Cumplimiento = [Porcentaje_Cumplimiento_Calc]
+    Nivel_Riesgo_General = [Nivel_Riesgo_Calculado]
+    Modificado_Por = USEREMAIL()
+    Fecha_Modificacion = NOW()
+  Condición (Only if):
+    AND(
+      [Estado] = "En Curso",
+      [Total_Items] > 0,
+      NOT(ISBLANK([Firma_Inspector]))
+    )
+  Apariencia:
+    Display name: "Completar Inspección"
+    Icon: check_circle
+    Prominence: Display prominently
+
+--------------------------------------------------------------------------------
+ACCIÓN 3: Cerrar Inspección
+--------------------------------------------------------------------------------
+Nombre: Cerrar_Inspeccion
+Tabla: Inspecciones
+Tipo: Data - Set values of some columns in this row
+Descripción: Cierra definitivamente la inspección (requiere firma supervisor)
+Configuración:
+  Set these columns:
+    Estado = "Cerrada"
+    Modificado_Por = USEREMAIL()
+    Fecha_Modificacion = NOW()
+  Condición (Only if):
+    AND(
+      [Estado] = "Completada",
+      NOT(ISBLANK([Firma_Supervisor])),
+      [Acciones_Pendientes] = 0
+    )
+  Apariencia:
+    Display name: "Cerrar Inspección"
+    Icon: lock
+    Prominence: Display prominently
+
+--------------------------------------------------------------------------------
+ACCIÓN 4: Cancelar Inspección
+--------------------------------------------------------------------------------
+Nombre: Cancelar_Inspeccion
+Tabla: Inspecciones
+Tipo: Data - Set values of some columns in this row
+Configuración:
+  Set these columns:
+    Estado = "Cancelada"
+    Modificado_Por = USEREMAIL()
+    Fecha_Modificacion = NOW()
+  Condición (Only if):
+    OR([Estado] = "Programada", [Estado] = "En Curso")
+  Apariencia:
+    Display name: "Cancelar"
+    Icon: cancel
+    Prominence: Do not display
+
+--------------------------------------------------------------------------------
+ACCIÓN 5: Agregar Ítems desde Plantilla
+--------------------------------------------------------------------------------
+Nombre: Cargar_Plantilla
+Tabla: Inspecciones
+Tipo: Grouped - Execute a sequence of actions
+Descripción: Carga los ítems predefinidos según el tipo de inspección
+Secuencia:
+  1. Acción "Cargar_Items_Seguridad"
+  2. Acción "Cargar_Items_Salud"
+  3. Acción "Cargar_Items_Ambiente"
+  4. Acción "Actualizar_Estado_EnCurso"
+Condición (Only if):
+  AND(
+    [Estado] = "Programada",
+    [Total_Items] = 0
+  )
+Apariencia:
+  Display name: "Cargar Checklist"
+  Icon: playlist_add_check
+  Prominence: Display prominently
+
+--------------------------------------------------------------------------------
+ACCIÓN 6: Crear Acción Correctiva desde Ítem
+--------------------------------------------------------------------------------
+Nombre: Crear_Accion_Correctiva
+Tabla: Items_Inspeccion
+Tipo: App - Go to another view within this app
+Descripción: Navega al formulario de nueva acción correctiva con datos pre-llenados
+Configuración:
+  Target: LINKTOFORM(
+    "Acciones_Correctivas_Form",
+    "ID_Inspeccion", [ID_Inspeccion],
+    "ID_Item", [ID_Item],
+    "Descripcion_Hallazgo", [Hallazgo],
+    "Foto_Antes", [Foto_Evidencia_1],
+    "Prioridad", [Prioridad]
+  )
+  Condición (Only if):
+    AND(
+      [Cumple] = "No Conforme",
+      [Requiere_Accion] = TRUE,
+      NOT([Tiene_Accion_Correctiva])
+    )
+  Apariencia:
+    Display name: "Crear Acción Correctiva"
+    Icon: assignment_late
+    Prominence: Display prominently
+
+--------------------------------------------------------------------------------
+ACCIÓN 7: Marcar Acción como Completada
+--------------------------------------------------------------------------------
+Nombre: Completar_Accion
+Tabla: Acciones_Correctivas
+Tipo: Data - Set values of some columns in this row
+Configuración:
+  Set these columns:
+    Estado_Accion = "Completada"
+    Fecha_Ejecucion = TODAY()
+  Condición (Only if):
+    AND(
+      OR([Estado_Accion] = "Pendiente", [Estado_Accion] = "En Proceso"),
+      NOT(ISBLANK([Foto_Despues])),
+      NOT(ISBLANK([Comentarios_Cierre]))
+    )
+  Apariencia:
+    Display name: "Completar Acción"
+    Icon: done_all
+    Prominence: Display prominently
+
+--------------------------------------------------------------------------------
+ACCIÓN 8: Iniciar Acción Correctiva
+--------------------------------------------------------------------------------
+Nombre: Iniciar_Accion
+Tabla: Acciones_Correctivas
+Tipo: Data - Set values of some columns in this row
+Configuración:
+  Set these columns:
+    Estado_Accion = "En Proceso"
+  Condición (Only if):
+    [Estado_Accion] = "Pendiente"
+  Apariencia:
+    Display name: "Iniciar Acción"
+    Icon: play_circle_outline
+    Prominence: Display prominently
+
+--------------------------------------------------------------------------------
+ACCIÓN 9: Generar PDF de Inspección
+--------------------------------------------------------------------------------
+Nombre: Generar_PDF_Inspeccion
+Tabla: Inspecciones
+Tipo: App - Go to another view within this app
+Descripción: Genera y descarga el PDF del reporte de inspección
+Configuración:
+  Target:
+    CONCATENATE(
+      "https://www.appsheet.com/template/gettablefileurl",
+      "?appName=", ENCODEURL(CONTEXT("AppName")),
+      "&tableName=", ENCODEURL("Inspecciones"),
+      "&fileName=", ENCODEURL(
+        CONCATENATE(
+          "Reportes/Inspeccion_SSOMA_",
+          [ID_Inspeccion],
+          "_",
+          TEXT([Fecha_Inspeccion], "YYYYMMDD"),
+          ".pdf"
+        )
+      )
+    )
+  Condición (Only if):
+    OR([Estado] = "Completada", [Estado] = "Cerrada")
+  Apariencia:
+    Display name: "Generar PDF"
+    Icon: picture_as_pdf
+    Prominence: Display prominently
+
+--------------------------------------------------------------------------------
+ACCIÓN 10: Compartir Inspección por Email
+--------------------------------------------------------------------------------
+Nombre: Compartir_Inspeccion
+Tabla: Inspecciones
+Tipo: External - Open a URL
+Descripción: Envía el reporte de inspección por correo
+Configuración:
+  URL:
+    CONCATENATE(
+      "mailto:",
+      SELECT(Personal[Email], [ID_Personal] = [_THISROW].[Inspector_Principal]),
+      "?subject=", ENCODEURL(
+        CONCATENATE("Reporte Inspección SSOMA - ", [ID_Inspeccion])
+      ),
+      "&body=", ENCODEURL(
+        CONCATENATE(
+          "Se adjunta reporte de Inspección SSOMA", CHAR(10),
+          "ID: ", [ID_Inspeccion], CHAR(10),
+          "Fecha: ", TEXT([Fecha_Inspeccion], "DD/MM/YYYY"), CHAR(10),
+          "Tipo: ", [Tipo_Inspeccion], CHAR(10),
+          "Cumplimiento: ", [Porcentaje_Cumplimiento], "%", CHAR(10),
+          "Nivel de Riesgo: ", [Nivel_Riesgo_General]
+        )
+      )
+    )
+  Condición (Only if):
+    OR([Estado] = "Completada", [Estado] = "Cerrada")
+  Apariencia:
+    Display name: "Enviar por Email"
+    Icon: email
+    Prominence: Display overlay
+
+
+================================================================================
+SECCIÓN 2: AUTOMATIZACIONES (Bots / Automation)
+================================================================================
+
+--------------------------------------------------------------------------------
+BOT 1: Notificar Inspección Completada
+--------------------------------------------------------------------------------
+Nombre: Bot_Inspeccion_Completada
+Evento: Cuando se actualiza un registro en "Inspecciones"
+Condición:
+  AND(
+    [_THISROW_BEFORE].[Estado] <> "Completada",
+    [_THISROW_AFTER].[Estado] = "Completada"
+  )
+Proceso:
+  Paso 1 - Enviar Notificación:
+    Tipo: Send notification
+    Para: SELECT(Personal[Email], [Es_Supervisor] = TRUE)
+    Asunto: CONCATENATE(
+      "Inspección SSOMA Completada - ",
+      [ID_Inspeccion],
+      " | Cumplimiento: ",
+      [Porcentaje_Cumplimiento], "%"
+    )
+    Cuerpo:
+      <<
+      Estimado Supervisor,
+
+      Se ha completado la siguiente inspección SSOMA:
+
+      ID: <<[ID_Inspeccion]>>
+      Tipo: <<[Tipo_Inspeccion]>>
+      Proyecto: <<[Proyecto].[Nombre_Proyecto]>>
+      Área: <<[Area_Inspeccion].[Nombre_Area]>>
+      Inspector: <<[Nombre_Inspector_Display]>>
+      Fecha: <<TEXT([Fecha_Inspeccion], "DD/MM/YYYY")>>
+
+      RESULTADOS:
+      - Porcentaje de Cumplimiento: <<[Porcentaje_Cumplimiento]>>%
+      - Nivel de Riesgo: <<[Nivel_Riesgo_General]>>
+      - Ítems Conformes: <<[Items_Conformes]>>
+      - Ítems No Conformes: <<[Items_No_Conformes]>>
+      - Observaciones: <<[Items_Observacion]>>
+
+      Acciones Correctivas Generadas: <<[Acciones_Pendientes]>>
+
+      Por favor revise y firme la inspección.
+
+      Atentamente,
+      Sistema de Gestión SSOMA
+      >>
+
+  Paso 2 - Condición de Riesgo Crítico:
+    SI [Nivel_Riesgo_General] = "Crítico":
+      Enviar notificación adicional urgente a:
+        - Gerente de SSOMA
+        - Gerente de Proyecto
+      Con prioridad: ALTA
+
+--------------------------------------------------------------------------------
+BOT 2: Alertar Acciones Correctivas Vencidas
+--------------------------------------------------------------------------------
+Nombre: Bot_Acciones_Vencidas
+Evento: Programado - Diariamente a las 08:00 AM
+Condición:
+  Ejecutar siempre
+Proceso:
+  Paso 1 - Buscar acciones vencidas:
+    FILTER(
+      Acciones_Correctivas,
+      AND(
+        [Estado_Accion] <> "Completada",
+        [Estado_Accion] <> "Cancelada",
+        [Fecha_Compromiso] < TODAY()
+      )
+    )
+  Paso 2 - Para cada acción vencida, enviar notificación:
+    Para: [Responsable].[Email]
+    CC: SELECT(Personal[Email], [Es_Supervisor] = TRUE)
+    Asunto: CONCATENATE(
+      "⚠ ACCIÓN VENCIDA - ", [ID_Accion],
+      " | Días de retraso: ", [Dias_Retraso]
+    )
+    Cuerpo:
+      <<
+      ALERTA: Acción Correctiva Vencida
+
+      ID Acción: <<[ID_Accion]>>
+      Inspección: <<[ID_Inspeccion]>>
+      Hallazgo: <<[Descripcion_Hallazgo]>>
+      Acción Requerida: <<[Descripcion_Accion]>>
+      Fecha Compromiso: <<TEXT([Fecha_Compromiso], "DD/MM/YYYY")>>
+      Días de Retraso: <<[Dias_Retraso]>>
+      Prioridad: <<[Prioridad]>>
+
+      Por favor, tome acción inmediata.
+      >>
+  Paso 3 - Actualizar estado:
+    Set [Estado_Accion] = "Vencida"
+    WHERE [Fecha_Compromiso] < TODAY()
+      AND [Estado_Accion] = "Pendiente"
+
+--------------------------------------------------------------------------------
+BOT 3: Recordatorio de Acciones Próximas a Vencer
+--------------------------------------------------------------------------------
+Nombre: Bot_Recordatorio_Acciones
+Evento: Programado - Diariamente a las 08:00 AM
+Condición:
+  Ejecutar siempre
+Proceso:
+  Paso 1 - Buscar acciones próximas a vencer (3 días):
+    FILTER(
+      Acciones_Correctivas,
+      AND(
+        OR([Estado_Accion] = "Pendiente", [Estado_Accion] = "En Proceso"),
+        [Fecha_Compromiso] >= TODAY(),
+        [Fecha_Compromiso] <= TODAY() + 3
+      )
+    )
+  Paso 2 - Enviar recordatorio:
+    Para: [Responsable].[Email]
+    Asunto: CONCATENATE(
+      "Recordatorio - Acción ", [ID_Accion],
+      " vence en ", [Dias_Restantes], " días"
+    )
+
+--------------------------------------------------------------------------------
+BOT 4: Actualizar Estado Automático de Inspección
+--------------------------------------------------------------------------------
+Nombre: Bot_Auto_Estado_Items
+Evento: Cuando se agrega/actualiza Items_Inspeccion
+Condición:
+  [Cumple] = "No Conforme"
+Proceso:
+  Paso 1 - Establecer valores automáticos:
+    Set [Requiere_Accion] = TRUE
+    Set [Puntaje] = [Puntaje_Automatico]
+
+--------------------------------------------------------------------------------
+BOT 5: Notificar Nueva Acción Correctiva
+--------------------------------------------------------------------------------
+Nombre: Bot_Nueva_Accion
+Evento: Cuando se agrega un registro en Acciones_Correctivas
+Condición:
+  Siempre
+Proceso:
+  Paso 1 - Notificar al responsable:
+    Para: [Responsable].[Email]
+    Asunto: CONCATENATE(
+      "Nueva Acción Correctiva Asignada - ", [ID_Accion]
+    )
+    Cuerpo:
+      <<
+      Se le ha asignado una nueva acción correctiva:
+
+      ID: <<[ID_Accion]>>
+      Hallazgo: <<[Descripcion_Hallazgo]>>
+      Acción: <<[Descripcion_Accion]>>
+      Prioridad: <<[Prioridad]>>
+      Fecha Compromiso: <<TEXT([Fecha_Compromiso], "DD/MM/YYYY")>>
+
+      Por favor, inicie la gestión de esta acción.
+      >>
+
+--------------------------------------------------------------------------------
+BOT 6: Programar Inspecciones Rutinarias
+--------------------------------------------------------------------------------
+Nombre: Bot_Programar_Inspecciones
+Evento: Programado - Cada lunes a las 07:00 AM
+Condición:
+  Ejecutar siempre
+Proceso:
+  Para cada Proyecto activo y cada Área activa:
+    Crear registro en Inspecciones:
+      Tipo_Inspeccion = "Inspección Rutinaria"
+      Estado = "Programada"
+      Fecha_Inspeccion = Próximo día hábil
+      Proyecto = [ID_Proyecto]
+      Area_Inspeccion = [ID_Area]
+      Inspector_Principal = [Responsable_SSOMA]
+
+
+================================================================================
+SECCIÓN 3: SEGURIDAD (Security Filters)
+================================================================================
+
+--- Filtro: Inspectores solo ven sus inspecciones ---
+Tabla: Inspecciones
+Security Filter:
+  OR(
+    USEREMAIL() = [Creado_Por],
+    USEREMAIL() = SELECT(Personal[Email], [ID_Personal] = [_THISROW].[Inspector_Principal]),
+    IN(USEREMAIL(),
+      SELECT(Personal[Email],
+        AND([Es_Supervisor] = TRUE, [Area] = [_THISROW].[Area_Inspeccion])
+      )
+    ),
+    USERROLE() = "Admin"
+  )
+
+--- Filtro: Responsables solo ven sus acciones ---
+Tabla: Acciones_Correctivas
+Security Filter:
+  OR(
+    USEREMAIL() = SELECT(Personal[Email], [ID_Personal] = [_THISROW].[Responsable]),
+    IN(USEREMAIL(),
+      SELECT(Personal[Email], [Es_Supervisor] = TRUE)
+    ),
+    USERROLE() = "Admin"
+  )

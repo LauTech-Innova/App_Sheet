@@ -1,0 +1,284 @@
+================================================================================
+  GUÍA DE CONFIGURACIÓN EN GOOGLE SHEETS Y APPSHEET
+  Sistema de Inspección SSOMA
+================================================================================
+
+================================================================================
+PASO 1: CREAR LA HOJA DE CÁLCULO EN GOOGLE SHEETS
+================================================================================
+
+Crear un archivo de Google Sheets con nombre:
+  "BD_Inspeccion_SSOMA"
+
+Crear las siguientes hojas (pestañas):
+
+  1. Inspecciones
+  2. Items_Inspeccion
+  3. Categorias_Inspeccion
+  4. Acciones_Correctivas
+  5. Personal
+  6. Proyectos
+  7. Areas
+  8. Checklist_Plantillas
+
+Para cada hoja, crear los encabezados según la estructura definida en:
+  → /SSOMA_Inspeccion/01_Modelo_Datos/Estructura_Tablas.txt
+
+IMPORTANTE: Los nombres de las columnas deben coincidir EXACTAMENTE
+con los definidos en la estructura de tablas.
+
+
+================================================================================
+PASO 2: CARGAR DATOS INICIALES
+================================================================================
+
+2.1 Hoja "Categorias_Inspeccion":
+    Copiar los datos iniciales de categorías (SEG-001 a SEG-014,
+    SAL-001 a SAL-011, AMB-001 a AMB-010) definidos en Estructura_Tablas.txt
+
+2.2 Hoja "Checklist_Plantillas":
+    Importar el archivo CSV:
+    → /SSOMA_Inspeccion/01_Modelo_Datos/Checklist_Preguntas.csv
+
+2.3 Hoja "Personal":
+    Agregar al menos un registro de prueba:
+    PER-0001 | Juan | Pérez | 12345678 | Supervisor SSOMA | ... | TRUE | TRUE
+
+
+================================================================================
+PASO 3: CREAR LA APP EN APPSHEET
+================================================================================
+
+3.1 Ir a https://www.appsheet.com/
+3.2 Crear nueva app: "Inspección SSOMA"
+3.3 Conectar con la hoja de cálculo "BD_Inspeccion_SSOMA"
+3.4 AppSheet detectará automáticamente las tablas
+
+
+================================================================================
+PASO 4: CONFIGURAR TIPOS DE COLUMNA EN APPSHEET
+================================================================================
+
+Para cada tabla, ir a Data > Columns y configurar:
+
+TABLA: Inspecciones
+─────────────────────────────────────────────
+| Columna                | Tipo AppSheet    |
+─────────────────────────────────────────────
+| ID_Inspeccion          | Text (KEY)       |
+| Fecha_Inspeccion       | Date             |
+| Hora_Inicio            | Time             |
+| Hora_Fin               | Time             |
+| Tipo_Inspeccion        | Enum             |
+| Proyecto               | Ref (Proyectos)  |
+| Area_Inspeccion        | Ref (Areas)      |
+| Inspector_Principal    | Ref (Personal)   |
+| Inspector_Apoyo        | Ref (Personal)   |
+| Turno                  | Enum             |
+| Estado                 | Enum             |
+| Nivel_Riesgo_General   | Enum             |
+| Puntaje_Total          | Number           |
+| Puntaje_Maximo         | Number           |
+| Porcentaje_Cumplimiento| Percent          |
+| Observaciones_Generales| LongText         |
+| Foto_Panoramica        | Image            |
+| Firma_Inspector        | Signature        |
+| Firma_Supervisor       | Signature        |
+| Latitud                | Decimal          |
+| Longitud               | Decimal          |
+| Creado_Por             | Email            |
+| Fecha_Creacion         | DateTime         |
+| Modificado_Por         | Email            |
+| Fecha_Modificacion     | DateTime         |
+
+TABLA: Items_Inspeccion
+─────────────────────────────────────────────
+| Columna                | Tipo AppSheet    |
+─────────────────────────────────────────────
+| ID_Item                | Text (KEY)       |
+| ID_Inspeccion          | Ref (Inspecciones)|
+| Categoria_SSOMA        | Enum             |
+| Subcategoria           | Ref (Categorias) |
+| Descripcion_Item       | Text             |
+| Cumple                 | Enum             |
+| Puntaje                | Number           |
+| Nivel_Riesgo           | Enum             |
+| Hallazgo               | LongText         |
+| Foto_Evidencia_1       | Image            |
+| Foto_Evidencia_2       | Image            |
+| Requiere_Accion        | Yes/No           |
+| Prioridad              | Enum             |
+| Comentarios            | LongText         |
+| Orden                  | Number           |
+
+TABLA: Acciones_Correctivas
+─────────────────────────────────────────────
+| Columna                | Tipo AppSheet    |
+─────────────────────────────────────────────
+| ID_Accion              | Text (KEY)       |
+| ID_Inspeccion          | Ref (Inspecciones)|
+| ID_Item                | Ref (Items)      |
+| Descripcion_Hallazgo   | LongText         |
+| Tipo_Accion            | Enum             |
+| Descripcion_Accion     | LongText         |
+| Responsable            | Ref (Personal)   |
+| Fecha_Compromiso       | Date             |
+| Fecha_Ejecucion        | Date             |
+| Estado_Accion          | Enum             |
+| Prioridad              | Enum             |
+| Foto_Antes             | Image            |
+| Foto_Despues           | Image            |
+| Costo_Estimado         | Price            |
+| Verificado_Por         | Ref (Personal)   |
+| Fecha_Verificacion     | Date             |
+| Comentarios_Cierre     | LongText         |
+| Eficaz                 | Yes/No           |
+
+
+================================================================================
+PASO 5: CONFIGURAR INITIAL VALUES
+================================================================================
+
+Ir a Data > Columns > cada columna > Initial Value
+
+Copiar las fórmulas del archivo:
+  → /SSOMA_Inspeccion/02_Formulas/Claves_Iniciales.txt
+
+
+================================================================================
+PASO 6: CONFIGURAR VALIDACIONES
+================================================================================
+
+Ir a Data > Columns > cada columna > Valid_If
+
+Copiar las fórmulas del archivo:
+  → /SSOMA_Inspeccion/02_Formulas/Validaciones.txt
+
+
+================================================================================
+PASO 7: CREAR COLUMNAS VIRTUALES
+================================================================================
+
+Ir a Data > Columns > + Add Virtual Column
+
+Crear las columnas virtuales del archivo:
+  → /SSOMA_Inspeccion/02_Formulas/Columnas_Virtuales.txt
+
+
+================================================================================
+PASO 8: CONFIGURAR SLICES
+================================================================================
+
+Ir a Data > Slices > + New Slice
+
+Crear los slices del archivo:
+  → /SSOMA_Inspeccion/03_Automatizaciones/Vistas_Slices.txt (Sección 1)
+
+
+================================================================================
+PASO 9: CREAR VISTAS
+================================================================================
+
+Ir a UX > Views
+
+Crear las vistas del archivo:
+  → /SSOMA_Inspeccion/03_Automatizaciones/Vistas_Slices.txt (Sección 2)
+
+
+================================================================================
+PASO 10: CONFIGURAR ACCIONES
+================================================================================
+
+Ir a Behavior > Actions > + New Action
+
+Crear las acciones del archivo:
+  → /SSOMA_Inspeccion/03_Automatizaciones/Acciones_Workflows.txt (Sección 1)
+
+
+================================================================================
+PASO 11: CONFIGURAR AUTOMATIZACIONES (BOTS)
+================================================================================
+
+Ir a Automation > Bots > + New Bot
+
+Crear los bots del archivo:
+  → /SSOMA_Inspeccion/03_Automatizaciones/Acciones_Workflows.txt (Sección 2)
+
+
+================================================================================
+PASO 12: CONFIGURAR PLANTILLA PDF
+================================================================================
+
+Ir a Settings > Content > Template
+
+Crear template usando:
+  → /SSOMA_Inspeccion/05_Plantilla_PDF/Reporte_PDF_Template.txt
+
+
+================================================================================
+PASO 13: CONFIGURAR SEGURIDAD
+================================================================================
+
+13.1 Ir a Security > Require Sign-In: ON
+13.2 Configurar roles:
+     - Admin: Acceso total
+     - Supervisor: Lectura/Escritura en todas las tablas
+     - Inspector: Lectura/Escritura en sus inspecciones
+     - Visor: Solo lectura
+
+13.3 Aplicar Security Filters del archivo:
+  → /SSOMA_Inspeccion/03_Automatizaciones/Acciones_Workflows.txt (Sección 3)
+
+
+================================================================================
+PASO 14: PERSONALIZACIÓN VISUAL
+================================================================================
+
+14.1 Ir a UX > Brand:
+     - Nombre: "Inspección SSOMA"
+     - Color primario: #1565C0 (Azul)
+     - Logo: Subir logo de la empresa
+
+14.2 Configurar formato condicional del archivo:
+  → /SSOMA_Inspeccion/02_Formulas/Validaciones.txt (Reglas de formato)
+
+
+================================================================================
+PASO 15: DEPLOY Y PRUEBAS
+================================================================================
+
+15.1 Ir a Manage > Deploy
+15.2 Verificar todos los checks de la app
+15.3 Seleccionar plataforma: Mobile / Tablet / Desktop
+15.4 Ejecutar pruebas:
+     - Crear un proyecto de prueba
+     - Crear áreas dentro del proyecto
+     - Programar una inspección
+     - Iniciar y completar la inspección
+     - Generar acciones correctivas
+     - Verificar notificaciones
+     - Generar reporte PDF
+     - Verificar dashboard y KPIs
+
+
+================================================================================
+ESTRUCTURA FINAL DE ARCHIVOS DEL PROYECTO
+================================================================================
+
+SSOMA_Inspeccion/
+├── 01_Modelo_Datos/
+│   ├── Estructura_Tablas.txt          # Definición de todas las tablas
+│   └── Checklist_Preguntas.csv        # Datos iniciales del checklist
+├── 02_Formulas/
+│   ├── Claves_Iniciales.txt           # Initial Values por tabla
+│   ├── Validaciones.txt               # Valid_If y Format Rules
+│   └── Columnas_Virtuales.txt         # Virtual Columns por tabla
+├── 03_Automatizaciones/
+│   ├── Acciones_Workflows.txt         # Actions, Bots, Security
+│   └── Vistas_Slices.txt              # Slices y Views
+├── 04_Dashboard/
+│   └── KPIs_Reportes.txt              # KPIs, Charts, Indicadores
+├── 05_Plantilla_PDF/
+│   └── Reporte_PDF_Template.txt       # Template HTML para PDF
+└── 06_Google_Sheets/
+    └── Instrucciones_Configuracion.txt # Esta guía paso a paso

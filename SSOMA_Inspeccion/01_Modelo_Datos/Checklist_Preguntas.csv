@@ -1,0 +1,47 @@
+ID_Plantilla_Item,Tipo_Inspeccion,Categoria_SSOMA,ID_Categoria,Pregunta,Criterio_Evaluacion,Peso,Orden,Activo
+PLT-SEG-001,Inspección Rutinaria,Seguridad,SEG-001,¿El personal cuenta con casco de seguridad en buen estado?,Verificar uso y estado del casco certificado ANSI Z89.1,10,1,TRUE
+PLT-SEG-002,Inspección Rutinaria,Seguridad,SEG-001,¿El personal usa lentes de seguridad apropiados?,Verificar uso de lentes con protección lateral certificados ANSI Z87.1,10,2,TRUE
+PLT-SEG-003,Inspección Rutinaria,Seguridad,SEG-001,¿El personal utiliza guantes adecuados para la tarea?,Verificar tipo de guante según riesgo: mecánico/químico/térmico,10,3,TRUE
+PLT-SEG-004,Inspección Rutinaria,Seguridad,SEG-001,¿El personal usa calzado de seguridad con punta de acero?,Verificar estado y certificación del calzado de seguridad,10,4,TRUE
+PLT-SEG-005,Inspección Rutinaria,Seguridad,SEG-001,¿El personal usa protección auditiva en zonas con ruido >85dB?,Verificar uso de tapones u orejeras en zonas demarcadas,8,5,TRUE
+PLT-SEG-006,Inspección Rutinaria,Seguridad,SEG-001,¿El personal porta chaleco reflectivo de alta visibilidad?,Verificar uso y estado del chaleco con cintas reflectivas,8,6,TRUE
+PLT-SEG-007,Inspección Rutinaria,Seguridad,SEG-001,¿Se usa protección respiratoria cuando es requerida?,Verificar tipo de respirador adecuado según agente contaminante,9,7,TRUE
+PLT-SEG-008,Inspección Rutinaria,Seguridad,SEG-002,¿Existe señalización de seguridad visible y en buen estado?,Verificar señales de prohibición/obligación/advertencia/información,8,8,TRUE
+PLT-SEG-009,Inspección Rutinaria,Seguridad,SEG-002,¿Las áreas de trabajo están debidamente demarcadas?,Verificar cintas/conos/barreras delimitando zonas de trabajo,8,9,TRUE
+PLT-SEG-010,Inspección Rutinaria,Seguridad,SEG-002,¿Existe señalización de riesgo eléctrico donde corresponde?,Verificar señales en tableros/subestaciones/cables expuestos,9,10,TRUE
+PLT-SEG-011,Inspección Rutinaria,Seguridad,SEG-003,¿Los extintores están cargados y con inspección vigente?,Verificar presión/fecha de recarga/accesibilidad,10,11,TRUE
+PLT-SEG-012,Inspección Rutinaria,Seguridad,SEG-003,¿Los extintores están ubicados y señalizados correctamente?,Verificar altura de instalación/señalización/libre acceso,8,12,TRUE
+PLT-SEG-013,Inspección Rutinaria,Seguridad,SEG-004,¿El área de trabajo se encuentra ordenada y limpia?,Aplicar criterios 5S: Clasificar/Ordenar/Limpiar,8,13,TRUE
+PLT-SEG-014,Inspección Rutinaria,Seguridad,SEG-004,¿Los materiales están apilados de forma segura?,Verificar estabilidad/altura máxima/accesibilidad,7,14,TRUE
+PLT-SEG-015,Inspección Rutinaria,Seguridad,SEG-004,¿Los pasillos y vías de circulación están despejados?,Verificar ancho mínimo libre de obstáculos,8,15,TRUE
+PLT-SEG-016,Inspección Rutinaria,Seguridad,SEG-005,¿Las herramientas manuales están en buen estado?,Verificar mangos/filos/desgaste/almacenamiento correcto,8,16,TRUE
+PLT-SEG-017,Inspección Rutinaria,Seguridad,SEG-005,¿Las herramientas eléctricas tienen guardas de protección?,Verificar guardas/cables/enchufes/puesta a tierra,9,17,TRUE
+PLT-SEG-018,Inspección Rutinaria,Seguridad,SEG-005,¿Los equipos cuentan con tarjeta de inspección vigente?,Verificar pre-uso/inspección mensual/código de colores,8,18,TRUE
+PLT-SEG-019,Inspección Rutinaria,Seguridad,SEG-012,¿Las instalaciones eléctricas están en buen estado?,Verificar tableros cerrados/cables sin empalmes/puesta a tierra,10,19,TRUE
+PLT-SEG-020,Inspección Rutinaria,Seguridad,SEG-012,¿Se usa bloqueo y etiquetado (LOTO) en mantenimientos?,Verificar aplicación de procedimiento LOTO,10,20,TRUE
+PLT-SEG-021,Inspección Rutinaria,Seguridad,SEG-014,¿Las rutas de evacuación están señalizadas e iluminadas?,Verificar señales fotoluminiscentes y luces de emergencia,9,21,TRUE
+PLT-SEG-022,Inspección Rutinaria,Seguridad,SEG-014,¿Se cuenta con punto de reunión identificado?,Verificar señalización y accesibilidad del punto de encuentro,7,22,TRUE
+PLT-SAL-001,Inspección Rutinaria,Salud Ocupacional,SAL-001,¿Los puestos de trabajo permiten postura ergonómica?,Verificar altura de mesa/silla/pantalla según estándares,7,23,TRUE
+PLT-SAL-002,Inspección Rutinaria,Salud Ocupacional,SAL-001,¿Se realizan pausas activas durante la jornada?,Verificar programa de pausas activas y cumplimiento,6,24,TRUE
+PLT-SAL-003,Inspección Rutinaria,Salud Ocupacional,SAL-002,¿Los niveles de ruido están dentro de límites permisibles?,Verificar mediciones de ruido < 85 dB en 8 horas TWA,8,25,TRUE
+PLT-SAL-004,Inspección Rutinaria,Salud Ocupacional,SAL-003,¿La iluminación es adecuada para las tareas realizadas?,Verificar niveles de iluminación según tipo de tarea (lux),7,26,TRUE
+PLT-SAL-005,Inspección Rutinaria,Salud Ocupacional,SAL-004,¿La ventilación del área es adecuada?,Verificar ventilación natural o mecánica suficiente,7,27,TRUE
+PLT-SAL-006,Inspección Rutinaria,Salud Ocupacional,SAL-005,¿Los productos químicos están etiquetados con SGA/GHS?,Verificar etiquetas con pictogramas/indicaciones de peligro,9,28,TRUE
+PLT-SAL-007,Inspección Rutinaria,Salud Ocupacional,SAL-005,¿Se dispone de Hojas de Seguridad (MSDS/SDS) accesibles?,Verificar disponibilidad de SDS en punto de uso,9,29,TRUE
+PLT-SAL-008,Inspección Rutinaria,Salud Ocupacional,SAL-006,¿Se controla el estrés térmico en áreas con temperaturas extremas?,Verificar medidas de control: hidratación/sombra/rotación,7,30,TRUE
+PLT-SAL-009,Inspección Rutinaria,Salud Ocupacional,SAL-009,¿Los servicios higiénicos están limpios y operativos?,Verificar limpieza/agua/papel/jabón/funcionamiento,7,31,TRUE
+PLT-SAL-010,Inspección Rutinaria,Salud Ocupacional,SAL-010,¿Se dispone de agua potable para el personal?,Verificar dispensadores de agua/bidones con rotulado,8,32,TRUE
+PLT-SAL-011,Inspección Rutinaria,Salud Ocupacional,SAL-011,¿El botiquín de primeros auxilios está completo y vigente?,Verificar contenido según lista/vigencia de medicamentos,9,33,TRUE
+PLT-SAL-012,Inspección Rutinaria,Salud Ocupacional,SAL-011,¿Hay personal capacitado en primeros auxilios en el área?,Verificar certificación vigente de brigadistas,7,34,TRUE
+PLT-AMB-001,Inspección Rutinaria,Medio Ambiente,AMB-001,¿Se cuenta con contenedores diferenciados por tipo de residuo?,Verificar código de colores NTP 900.058 (verde/marrón/rojo/negro),9,35,TRUE
+PLT-AMB-002,Inspección Rutinaria,Medio Ambiente,AMB-001,¿Los contenedores de residuos están rotulados y en buen estado?,Verificar rotulado/tapa/limpieza/capacidad adecuada,8,36,TRUE
+PLT-AMB-003,Inspección Rutinaria,Medio Ambiente,AMB-001,¿Se realiza segregación correcta de residuos sólidos?,Verificar que no haya mezcla de residuos en contenedores,8,37,TRUE
+PLT-AMB-004,Inspección Rutinaria,Medio Ambiente,AMB-002,¿Los residuos peligrosos están almacenados correctamente?,Verificar contenedores herméticos/MSDS/señalización,10,38,TRUE
+PLT-AMB-005,Inspección Rutinaria,Medio Ambiente,AMB-002,¿Se lleva registro de generación de residuos peligrosos?,Verificar manifiesto de RRPP/declaración anual,8,39,TRUE
+PLT-AMB-006,Inspección Rutinaria,Medio Ambiente,AMB-003,¿Se dispone de kit antiderrame en áreas con hidrocarburos?,Verificar contenido: paños absorbentes/salchichas/bolsas/EPP,9,40,TRUE
+PLT-AMB-007,Inspección Rutinaria,Medio Ambiente,AMB-003,¿Las áreas de almacenamiento de combustible tienen contención?,Verificar dique/berma de contención con 110% de capacidad,10,41,TRUE
+PLT-AMB-008,Inspección Rutinaria,Medio Ambiente,AMB-003,¿No se observan derrames de combustible/aceite/químicos?,Inspección visual de manchas o derrames en el suelo,9,42,TRUE
+PLT-AMB-009,Inspección Rutinaria,Medio Ambiente,AMB-005,¿Las aguas residuales se manejan adecuadamente?,Verificar sistema de tratamiento/descarga autorizada,8,43,TRUE
+PLT-AMB-010,Inspección Rutinaria,Medio Ambiente,AMB-007,¿Las sustancias peligrosas están almacenadas según compatibilidad?,Verificar matriz de compatibilidad química/separación,10,44,TRUE
+PLT-AMB-011,Inspección Rutinaria,Medio Ambiente,AMB-008,¿Se protege el suelo en áreas de trabajo con riesgo de contaminación?,Verificar geomembranas/bandejas de contención/pisos impermeables,8,45,TRUE
+PLT-AMB-012,Inspección Rutinaria,Medio Ambiente,AMB-010,¿Se controla el uso eficiente del agua?,Verificar que no haya fugas/desperdicio/grifos abiertos innecesariamente,7,46,TRUE

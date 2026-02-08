@@ -1,0 +1,363 @@
+================================================================================
+  VISTAS Y SLICES - INSPECCIÓN SSOMA (AppSheet)
+================================================================================
+
+================================================================================
+SECCIÓN 1: SLICES (Filtros de Datos)
+================================================================================
+
+--------------------------------------------------------------------------------
+SLICE 1: Inspecciones del Mes Actual
+--------------------------------------------------------------------------------
+Nombre: Inspecciones_Mes_Actual
+Tabla Fuente: Inspecciones
+Row Filter:
+  AND(
+    MONTH([Fecha_Inspeccion]) = MONTH(TODAY()),
+    YEAR([Fecha_Inspeccion]) = YEAR(TODAY())
+  )
+Columnas: Todas
+Orden: Fecha_Inspeccion DESC
+
+--------------------------------------------------------------------------------
+SLICE 2: Inspecciones Pendientes
+--------------------------------------------------------------------------------
+Nombre: Inspecciones_Pendientes
+Tabla Fuente: Inspecciones
+Row Filter:
+  OR([Estado] = "Programada", [Estado] = "En Curso")
+Columnas: ID_Inspeccion, Fecha_Inspeccion, Tipo_Inspeccion, Proyecto,
+          Area_Inspeccion, Inspector_Principal, Estado
+Orden: Fecha_Inspeccion ASC
+
+--------------------------------------------------------------------------------
+SLICE 3: Inspecciones Completadas Sin Cerrar
+--------------------------------------------------------------------------------
+Nombre: Inspecciones_Por_Cerrar
+Tabla Fuente: Inspecciones
+Row Filter:
+  [Estado] = "Completada"
+Columnas: Todas
+Orden: Fecha_Inspeccion DESC
+
+--------------------------------------------------------------------------------
+SLICE 4: Mis Inspecciones (Inspector actual)
+--------------------------------------------------------------------------------
+Nombre: Mis_Inspecciones
+Tabla Fuente: Inspecciones
+Row Filter:
+  OR(
+    USEREMAIL() = SELECT(Personal[Email], [ID_Personal] = [_THISROW].[Inspector_Principal]),
+    USEREMAIL() = SELECT(Personal[Email], [ID_Personal] = [_THISROW].[Inspector_Apoyo])
+  )
+Columnas: Todas
+Orden: Fecha_Inspeccion DESC
+
+--------------------------------------------------------------------------------
+SLICE 5: Items No Conformes
+--------------------------------------------------------------------------------
+Nombre: Items_No_Conformes
+Tabla Fuente: Items_Inspeccion
+Row Filter:
+  [Cumple] = "No Conforme"
+Columnas: Todas
+Orden: Nivel_Riesgo DESC, ID_Inspeccion DESC
+
+--------------------------------------------------------------------------------
+SLICE 6: Items Sin Acción Correctiva
+--------------------------------------------------------------------------------
+Nombre: Items_Sin_Accion
+Tabla Fuente: Items_Inspeccion
+Row Filter:
+  AND(
+    [Cumple] = "No Conforme",
+    [Requiere_Accion] = TRUE,
+    NOT([Tiene_Accion_Correctiva])
+  )
+Columnas: Todas
+
+--------------------------------------------------------------------------------
+SLICE 7: Acciones Correctivas Pendientes
+--------------------------------------------------------------------------------
+Nombre: Acciones_Pendientes
+Tabla Fuente: Acciones_Correctivas
+Row Filter:
+  OR([Estado_Accion] = "Pendiente", [Estado_Accion] = "En Proceso")
+Columnas: Todas
+Orden: Prioridad ASC, Fecha_Compromiso ASC
+
+--------------------------------------------------------------------------------
+SLICE 8: Acciones Correctivas Vencidas
+--------------------------------------------------------------------------------
+Nombre: Acciones_Vencidas
+Tabla Fuente: Acciones_Correctivas
+Row Filter:
+  AND(
+    [Estado_Accion] <> "Completada",
+    [Estado_Accion] <> "Cancelada",
+    [Fecha_Compromiso] < TODAY()
+  )
+Columnas: Todas
+Orden: Fecha_Compromiso ASC
+
+--------------------------------------------------------------------------------
+SLICE 9: Mis Acciones Asignadas
+--------------------------------------------------------------------------------
+Nombre: Mis_Acciones
+Tabla Fuente: Acciones_Correctivas
+Row Filter:
+  AND(
+    USEREMAIL() = SELECT(Personal[Email], [ID_Personal] = [_THISROW].[Responsable]),
+    OR([Estado_Accion] = "Pendiente", [Estado_Accion] = "En Proceso")
+  )
+Columnas: Todas
+Orden: Prioridad ASC, Fecha_Compromiso ASC
+
+--------------------------------------------------------------------------------
+SLICE 10: Personal Inspector Activo
+--------------------------------------------------------------------------------
+Nombre: Inspectores_Activos
+Tabla Fuente: Personal
+Row Filter:
+  AND([Es_Inspector] = TRUE, [Activo] = TRUE)
+Columnas: Todas
+Orden: Apellidos ASC
+
+--------------------------------------------------------------------------------
+SLICE 11: Proyectos Activos
+--------------------------------------------------------------------------------
+Nombre: Proyectos_Activos
+Tabla Fuente: Proyectos
+Row Filter:
+  AND([Estado_Proyecto] = "Activo", [Activo] = TRUE)
+Columnas: Todas
+Orden: Nombre_Proyecto ASC
+
+--------------------------------------------------------------------------------
+SLICE 12: Categorías Activas Seguridad
+--------------------------------------------------------------------------------
+Nombre: Categorias_Seguridad
+Tabla Fuente: Categorias_Inspeccion
+Row Filter:
+  AND([Categoria_SSOMA] = "Seguridad", [Activo] = TRUE)
+Orden: Orden ASC
+
+--------------------------------------------------------------------------------
+SLICE 13: Categorías Activas Salud
+--------------------------------------------------------------------------------
+Nombre: Categorias_Salud
+Tabla Fuente: Categorias_Inspeccion
+Row Filter:
+  AND([Categoria_SSOMA] = "Salud Ocupacional", [Activo] = TRUE)
+Orden: Orden ASC
+
+--------------------------------------------------------------------------------
+SLICE 14: Categorías Activas Medio Ambiente
+--------------------------------------------------------------------------------
+Nombre: Categorias_Ambiente
+Tabla Fuente: Categorias_Inspeccion
+Row Filter:
+  AND([Categoria_SSOMA] = "Medio Ambiente", [Activo] = TRUE)
+Orden: Orden ASC
+
+
+================================================================================
+SECCIÓN 2: VISTAS (Views)
+================================================================================
+
+--------------------------------------------------------------------------------
+VISTA 1: Dashboard Principal
+--------------------------------------------------------------------------------
+Nombre: Dashboard_SSOMA
+Tipo: Dashboard
+Posición: Primer ítem en menú
+Contenido:
+  - Vista: KPI_Cards (Tarjetas de indicadores)
+  - Vista: Grafico_Cumplimiento (Chart)
+  - Vista: Acciones_Urgentes (Table)
+  - Vista: Proximas_Inspecciones (Calendar)
+Icono: dashboard
+
+--------------------------------------------------------------------------------
+VISTA 2: Nueva Inspección (Formulario)
+--------------------------------------------------------------------------------
+Nombre: Nueva_Inspeccion_Form
+Tipo: Form
+Tabla: Inspecciones
+Columnas mostradas:
+  - Tipo_Inspeccion
+  - Proyecto
+  - Area_Inspeccion (dependiente de Proyecto)
+  - Inspector_Principal
+  - Inspector_Apoyo
+  - Turno (auto-calculado)
+  - Observaciones_Generales
+  - Foto_Panoramica
+  - Latitud (auto-captura)
+  - Longitud (auto-captura)
+Finish View: Inspección Detail
+Auto-save: Deshabilitado
+Icono: add_circle
+
+--------------------------------------------------------------------------------
+VISTA 3: Lista de Inspecciones
+--------------------------------------------------------------------------------
+Nombre: Inspecciones_Lista
+Tipo: Deck View
+Tabla: Inspecciones_Mes_Actual (Slice)
+Configuración:
+  Primary Header: [Resumen_Inspeccion]
+  Secondary Header: [Nombre_Inspector_Display]
+  Summary: CONCATENATE("C:", [Items_Conformes], " | NC:", [Items_No_Conformes])
+  Image: [Foto_Panoramica]
+  Color: [Color_Semaforo]
+  Actions: Iniciar_Inspeccion, Completar_Inspeccion, Generar_PDF_Inspeccion
+Agrupación: Estado
+Orden: Fecha_Inspeccion DESC
+Icono: assignment
+
+--------------------------------------------------------------------------------
+VISTA 4: Detalle de Inspección
+--------------------------------------------------------------------------------
+Nombre: Inspeccion_Detalle
+Tipo: Detail View
+Tabla: Inspecciones
+Secciones:
+  Sección 1 - Información General:
+    - ID_Inspeccion, Fecha_Inspeccion, Tipo_Inspeccion
+    - Proyecto, Area_Inspeccion
+    - Inspector_Principal, Inspector_Apoyo
+    - Estado, Turno
+  Sección 2 - Resultados:
+    - Porcentaje_Cumplimiento_Calc (con barra de progreso)
+    - Nivel_Riesgo_Calculado
+    - Items_Conformes, Items_No_Conformes, Items_Observacion
+    - Puntaje_Total_Calc, Puntaje_Maximo_Calc
+  Sección 3 - Desglose SSOMA:
+    - Items_Seguridad_NC
+    - Items_Salud_NC
+    - Items_Ambiente_NC
+  Sección 4 - Ítems (Inline Related):
+    - Lista de Items_Inspeccion relacionados
+  Sección 5 - Acciones Correctivas (Inline Related):
+    - Lista de Acciones_Correctivas relacionadas
+  Sección 6 - Firmas:
+    - Firma_Inspector, Firma_Supervisor
+  Sección 7 - Ubicación:
+    - Map basado en Latitud/Longitud
+    - Foto_Panoramica
+Actions: Completar_Inspeccion, Cerrar_Inspeccion, Generar_PDF_Inspeccion,
+         Compartir_Inspeccion
+Icono: description
+
+--------------------------------------------------------------------------------
+VISTA 5: Formulario de Evaluación de Ítem
+--------------------------------------------------------------------------------
+Nombre: Evaluar_Item_Form
+Tipo: Form
+Tabla: Items_Inspeccion
+Columnas mostradas:
+  - Categoria_SSOMA
+  - Subcategoria (dependiente de Categoria_SSOMA)
+  - Descripcion_Item
+  - Cumple (prominente)
+  - Nivel_Riesgo (visible si No Conforme)
+  - Puntaje
+  - Hallazgo (visible si No Conforme u Observación)
+  - Foto_Evidencia_1 (prominente si No Conforme)
+  - Foto_Evidencia_2
+  - Prioridad (visible si No Conforme)
+  - Comentarios
+Show_If condiciones:
+  Nivel_Riesgo:  [Cumple] = "No Conforme"
+  Hallazgo:      OR([Cumple] = "No Conforme", [Cumple] = "Observación")
+  Prioridad:     [Cumple] = "No Conforme"
+Icono: fact_check
+
+--------------------------------------------------------------------------------
+VISTA 6: Acciones Correctivas - Lista
+--------------------------------------------------------------------------------
+Nombre: Acciones_Lista
+Tipo: Deck View
+Tabla: Acciones_Pendientes (Slice)
+Configuración:
+  Primary Header: [Descripcion_Hallazgo]
+  Secondary Header: [Nombre_Responsable_Display]
+  Summary: CONCATENATE(
+    [Estado_Accion], " | Vence: ",
+    TEXT([Fecha_Compromiso], "DD/MM/YYYY"),
+    " | ", [Prioridad]
+  )
+  Color: [Color_Estado]
+Actions: Iniciar_Accion, Completar_Accion
+Agrupación: Estado_Accion
+Orden: Prioridad ASC, Fecha_Compromiso ASC
+Icono: assignment_turned_in
+
+--------------------------------------------------------------------------------
+VISTA 7: Calendario de Inspecciones
+--------------------------------------------------------------------------------
+Nombre: Calendario_Inspecciones
+Tipo: Calendar View
+Tabla: Inspecciones
+Configuración:
+  Start Date: Fecha_Inspeccion
+  End Date: Fecha_Inspeccion
+  Description: [Resumen_Inspeccion]
+  Color: [Color_Semaforo]
+Icono: event
+
+--------------------------------------------------------------------------------
+VISTA 8: Mapa de Inspecciones
+--------------------------------------------------------------------------------
+Nombre: Mapa_Inspecciones
+Tipo: Map View
+Tabla: Inspecciones
+Configuración:
+  Address/LatLong: CONCATENATE([Latitud], ",", [Longitud])
+  Label: [ID_Inspeccion]
+  Description: [Resumen_Inspeccion]
+  Color: [Color_Semaforo]
+Icono: map
+
+--------------------------------------------------------------------------------
+VISTA 9: Galería de Evidencias
+--------------------------------------------------------------------------------
+Nombre: Galeria_Evidencias
+Tipo: Gallery View
+Tabla: Items_No_Conformes (Slice)
+Configuración:
+  Image: [Foto_Evidencia_1]
+  Label: [Descripcion_Item]
+  Description: [Hallazgo]
+Icono: photo_library
+
+--------------------------------------------------------------------------------
+VISTA 10: Mis Tareas Pendientes
+--------------------------------------------------------------------------------
+Nombre: Mis_Tareas
+Tipo: Dashboard
+Contenido:
+  - Vista: Mis_Inspecciones (Deck, filtro programadas/en curso)
+  - Vista: Mis_Acciones (Deck, acciones asignadas)
+Icono: person
+
+
+================================================================================
+SECCIÓN 3: MENÚ DE NAVEGACIÓN
+================================================================================
+
+Orden del Menú:
+  1. Dashboard_SSOMA (Dashboard)
+  2. Nueva_Inspeccion_Form (Nueva Inspección)
+  3. Inspecciones_Lista (Inspecciones)
+  4. Calendario_Inspecciones (Calendario)
+  5. Acciones_Lista (Acciones Correctivas)
+  6. Mis_Tareas (Mis Tareas)
+  7. Mapa_Inspecciones (Mapa)
+  8. Galeria_Evidencias (Evidencias)
+  --- Separador ---
+  9. Personal (Administración)
+  10. Proyectos (Administración)
+  11. Areas (Administración)
+  12. Categorias_Inspeccion (Administración)
